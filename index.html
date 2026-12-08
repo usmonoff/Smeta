@@ -11,6 +11,7 @@
 <script>
 // на айфоне файлы скачиваются через браузер
 window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{
+  try{const f=new File([data],filename,{type:data.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}};
 </script>
@@ -124,6 +125,24 @@ details.box[open]>summary{margin-bottom:4px}
 body.typing #dock{display:none}
 #toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);z-index:40;background:var(--fg);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:14px;font-weight:600;max-width:88vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+/* статусы, поиск, расходы, фото */
+:root{--ok:#1b7f4b;--warn:#b26a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ok:#7fd6a4;--warn:#ffc266}}
+:root[data-theme="dark"]{--ok:#7fd6a4;--warn:#ffc266}
+.badge{align-self:flex-start;margin-top:4px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--field);color:var(--mute)}
+.badge.b1{background:var(--soft);color:var(--acc)}
+.badge.b2{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.badge.b3{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.badge.late{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.exprow{display:grid;grid-template-columns:1fr 110px auto;gap:8px;align-items:end}
+.exprow .del{padding:8px 10px}
+.visit{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph{padding:0;min-height:0;aspect-ratio:1;overflow:hidden;border-radius:12px;background:var(--field)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+#toast{display:flex;align-items:center;gap:14px}
+#toast.act{pointer-events:auto}
+#toast button{background:transparent;color:inherit;text-decoration:underline;min-height:0;padding:2px 4px;font-weight:700}
 /* калькулятор ГКЛВ */
 .c-page{display:flex;flex-direction:column;gap:14px}
 .c-title{margin:8px 4px 0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
@@ -148,13 +167,17 @@ body.typing #dock{display:none}
 <header id="bar"><div><button id="navbtn" aria-label="Меню" aria-expanded="false"><svg id="icoMenu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg id="icoBack" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M15 5l-7 7 7 7"/></svg></button><strong id="barTitle">Сметы</strong></div></header>
 <div id="drawer" hidden><div class="shade"></div><nav aria-label="Разделы"><h2>Моя смета</h2>
 <button data-go="list"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>Сметы</button>
+<button data-go="visits"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Выезды</button>
 <button data-go="prices"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8zM7.5 8.5h.01"/></svg>Мои расценки</button>
+<button data-go="glue"><svg viewBox="0 0 24 24"><path d="M5 20h14M7 20l1-9h8l1 9M9 11V7a3 3 0 016 0v4"/></svg>Материалы плиточника</button>
 <button data-go="calc"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>Калькулятор ГКЛВ</button><hr>
 <button data-go="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Мои данные</button>
 <button data-go="backup"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Резервная копия</button>
 </nav></div>
 <main id="smetaView">
 <section class="screen" data-screen="list">
+  <input id="estsearch" type="search" placeholder="Поиск по заказчику или адресу" autocomplete="off">
+  <div class="chips" id="estfilter"></div>
   <div id="estlist" class="stack"></div>
   <p id="status">Загрузка…</p>
 </section>
@@ -165,6 +188,8 @@ body.typing #dock{display:none}
     <label>Заказчик<input id="client"></label>
     <label>Адрес объекта<input id="address"></label>
   </details>
+  <div class="chips" id="statuschips"></div>
+  <p class="hint" id="statusnote"></p>
   <h2 class="sect">Помещения</h2>
   <div id="rooms" class="stack"></div>
   <div class="box" id="roomsbox"><strong>Добавить помещение</strong><div class="chips" id="roomchips"></div></div>
@@ -174,6 +199,18 @@ body.typing #dock{display:none}
     <label>Текст под сметой<textarea id="note" rows="4"></textarea></label>
     <div id="totals" class="stack"></div>
   </div>
+  <details class="box" id="mybox"><summary><b>Для себя: расходы и прибыль</b></summary>
+    <div id="explist" class="stack"></div><div class="chips" id="expchips"></div>
+  </details>
+  <details class="box" id="visitbox"><summary><b>Заметки и выезды</b></summary>
+    <label>Заметки по объекту<textarea id="notes" rows="3" placeholder="Код домофона, что нужно привезти…"></textarea></label>
+    <div id="visits" class="stack"></div><button id="visitadd">+ Выезд</button>
+  </details>
+  <details class="box" id="photobox"><summary><b>Фото объекта</b></summary>
+    <div class="chips" id="photokind"></div><div id="photogrid" class="photos"></div><p class="hint" id="photomsg"></p>
+    <button id="photoadd">Добавить фото</button><input id="photofile" type="file" accept="image/*" multiple hidden>
+    <p class="hint">Фото хранятся только на этом устройстве, в смету и копию не попадают.</p>
+  </details>
   <div class="row"><button id="text">Скопировать текстом</button><button id="copy">Копия сметы</button></div>
   <p id="msg" class="hint" role="status"></p>
   <div id="preview"></div>
@@ -182,6 +219,13 @@ body.typing #dock{display:none}
 </section>
 <section class="screen" data-screen="room" hidden>
   <div class="box" id="roomhead"><label>Название помещения<input id="roomname" placeholder="Санузел, кухня…"></label></div>
+  <details class="box" id="dimbox"><summary><b>Размеры помещения</b></summary>
+    <div class="row"><label>Длина, м<input id="dl" inputmode="decimal"></label><label>Ширина, м<input id="dw" inputmode="decimal"></label><label>Высота, м<input id="dh" inputmode="decimal"></label></div>
+    <label>Проёмы (окна, двери), м²<input id="dop" inputmode="decimal"></label>
+    <div id="dimres" class="stack"></div>
+    <button id="dimfill" class="main">Подставить в пустые строки</button>
+    <p class="hint">Пол и потолок получают площадь пола, стены получают площадь стен. Заполняются только строки с пустым количеством и единицей «м.кв.».</p>
+  </details>
   <p class="hint" id="qtyhint">В поле «Кол-во» можно писать расчёт: 3,2*2,7-1,6</p>
   <div id="rows" class="stack"></div>
   <p class="hint" id="roomempty">Работ пока нет. Нажмите «+ Работы» внизу.</p>
@@ -203,6 +247,9 @@ body.typing #dock{display:none}
     <label>Телефон<input id="phone" inputmode="tel"></label>
     <label>Почта<input id="email" inputmode="email"></label>
   </div>
+</section>
+<section class="screen" data-screen="visits" hidden>
+  <div id="visitlist" class="stack"></div>
 </section>
 <section class="screen" data-screen="backup" hidden>
   <p class="hint">Копия в Excel: можно править на компьютере и вернуть обратно.</p>
@@ -234,12 +281,13 @@ body.typing #dock{display:none}
 </div>
 </main>
 <main id="calcView" hidden></main>
+<main id="glueView" hidden></main>
 <div id="dock" hidden><div><span class="info"><small id="dockLabel"></small><b id="dockSum"></b></span><button id="dockBtn" class="main"></button></div></div>
-<div id="toast" role="status"></div>
+<div id="toast" role="status"><span></span><button hidden>Отменить</button></div>
 <script>
 // оболочка: верхняя полоса, меню, нижняя панель, подсказка
 const Shell=(()=>{
-  const $=id=>document.getElementById(id);let back=null,tt;const go={};
+  const $=id=>document.getElementById(id);let back=null,tt,cur='list';const go={};
   const open=v=>{$('drawer').hidden=!v;$('navbtn').setAttribute('aria-expanded',String(!!v));if(v)$('drawer').querySelector('[aria-current="true"]').focus()};
   $('navbtn').onclick=()=>back?back():open(true);
   $('drawer').querySelector('.shade').onclick=()=>open(false);
@@ -248,19 +296,21 @@ const Shell=(()=>{
   addEventListener('focusin',e=>document.body.classList.toggle('typing',e.target.matches('input:not([type=checkbox]),textarea')));
   addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches('input:not([type=checkbox]),textarea'))document.body.classList.remove('typing')},60));
   return{go,open,
-    bar(title,fn){back=fn||null;$('barTitle').textContent=title;$('icoMenu').hidden=!!back;$('icoBack').hidden=!back;$('navbtn').setAttribute('aria-label',back?'Назад':'Меню')},
-    mark(name){document.querySelectorAll('#drawer nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go===name)));
-      try{localStorage.setItem('view',name==='calc'?'calc':'smeta')}catch{}},
-    only(id){['smetaView','calcView'].forEach(k=>$(k).hidden=k!==id)},
+    bar(title,fn){back=fn||null;$('barTitle').textContent=title;$('icoMenu').toggleAttribute('hidden',!!back);$('icoBack').toggleAttribute('hidden',!back);$('navbtn').setAttribute('aria-label',back?'Назад':'Меню')},
+    mark(name){cur=name;document.querySelectorAll('#drawer nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go===name)));
+      try{localStorage.setItem('view',name==='calc'||name==='glue'?name:'smeta')}catch{}},
+    only(id){['smetaView','calcView','glueView'].forEach(k=>$(k).hidden=k!==id)},
     dock(c){const d=$('dock');d.hidden=!c;if(!c)return;d.classList.toggle('solo',!c.label);
       $('dockLabel').textContent=c.label||'';$('dockSum').textContent=c.sum||'';$('dockBtn').textContent=c.btn;$('dockBtn').onclick=c.onclick;
       d.querySelector('.info').hidden=!c.label},
-    toast(t){const n=$('toast');n.textContent=t;n.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>n.classList.remove('on'),3500)}};
+    toast(t,undo){const n=$('toast'),b=n.querySelector('button');n.firstElementChild.textContent=t;b.hidden=!undo;b.onclick=()=>{undo();n.classList.remove('on','act')};n.classList.toggle('act',!!undo);n.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>n.classList.remove('on','act'),undo?6500:3500)},
+    back(){if(!$('drawer').hidden){open(false);return true}const pv=document.querySelector('.pv');if(pv){pv.remove();return true}
+      if(!$('picker').hidden){closePicker();return true}if(back){back();return true}if(cur!=='list'){go.list();return true}return false}};
 })();
 </script>
 <script>
 const $=id=>document.getElementById(id);
-const FIELDS=['num','date','kind','client','address','owner','master','max','site','phone','email','discount','advance','note'];
+const FIELDS=['num','date','kind','client','address','owner','master','max','site','phone','email','discount','advance','note','notes'];
 const UNITS=['м.кв.','м.п.','шт.','компл','услуга'];
 const FOOT='Договор заключается по Предварительной смете, а окончательный расчет производится по Фактической смете и после подписания Акта приема выполненных работ обеими сторонами.';
 // расценки из образца сметы: название|единица (номер в UNITS)|цена
@@ -350,7 +400,7 @@ const R={screen:'list',room:-1};
 const plural=(n,f)=>n%10===1&&n%100!==11?f[0]:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?f[1]:f[2];
 const estTitle=e=>e.client||e.address||'Смета';
 const segIdx=i0=>{const r=[];for(let i=i0+1;i<cur.rows.length&&!cur.rows[i].sec;i++)r.push(i);return r};
-const TITLES={list:'Сметы',prices:'Мои расценки',me:'Мои данные',backup:'Резервная копия'};
+const TITLES={visits:'Выезды',list:'Сметы',prices:'Мои расценки',me:'Мои данные',backup:'Резервная копия'};
 const roomTotal=i0=>segIdx(i0).reduce((a,i)=>a+line(cur.rows[i]),0);
 function go(screen,room){
   if(screen==='room')R.room=room;
@@ -359,8 +409,9 @@ function go(screen,room){
   document.querySelectorAll('#smetaView>[data-screen]').forEach(n=>n.hidden=n.dataset.screen!==screen);
   Shell.mark(screen==='est'||screen==='room'?'list':screen);
   window.scrollTo(0,0);
-  if(screen==='room'){$('roomname').value=R.room>=0?cur.rows[R.room].name:'';$('roomhead').hidden=R.room<0;$('roomdel').hidden=R.room<0;$('roomdel').textContent='Удалить помещение';drawRows()}
+  if(screen==='room'){$('roomname').value=R.room>=0?cur.rows[R.room].name:'';$('roomhead').hidden=R.room<0;$('roomdel').hidden=R.room<0;$('roomdel').textContent='Удалить помещение';loadDims();drawRows()}
   if(screen==='prices')drawPrices();
+  if(screen==='visits')drawVisitList();
   if(screen==='est')drawRooms();
   refreshBar();drawDock();
 }
@@ -377,10 +428,10 @@ function drawDock(){
   else if(s==='room')Shell.dock({label:'Итого по помещению',sum:money(roomTotal(R.room)),btn:'+ Работы',onclick:()=>openPicker(R.room)});
   else Shell.dock(null);
 }
-Shell.go.list=()=>go('list');Shell.go.prices=()=>go('prices');Shell.go.me=()=>go('me');Shell.go.backup=()=>go('backup');
+Shell.go.list=()=>go('list');Shell.go.prices=()=>go('prices');Shell.go.me=()=>go('me');Shell.go.backup=()=>go('backup');Shell.go.visits=()=>go('visits');
 new MutationObserver(()=>{const t=$('msg').textContent;if(t)Shell.toast(t)}).observe($('msg'),{childList:true,characterData:true,subtree:true});
 function blank(){const p=cur||{owner:'',master:'',site:'',phone:''};
-  return{id:uid(),owner:p.owner??'',num:'',date:today(),kind:'Предварительная',client:'',address:'',master:p.master||'',max:p.max||'',site:p.site||'',phone:p.phone||'',email:p.email||'',discount:'',advance:'',note:p.note??FOOT,rows:[{sec:true,name:'Санузел'}],t:Date.now()}}
+  return{id:uid(),owner:p.owner??'',num:'',date:today(),kind:'Предварительная',client:'',address:'',master:p.master||'',max:p.max||'',site:p.site||'',phone:p.phone||'',email:p.email||'',discount:'',advance:'',note:p.note??FOOT,status:'Черновик',sent:'',notes:'',visits:[],exp:[],rows:[{sec:true,name:'Санузел'}],t:Date.now()}}
 const LS='smeta-v1';
 function local(){try{return JSON.parse(localStorage.getItem(LS))||[]}catch{return[]}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(all));return true}catch{return false}}
@@ -397,13 +448,6 @@ function push(e,ok){
   chain=chain.then(()=>col.doc(e.id).set(data)).then(()=>$('status').textContent='Сохранено',()=>$('status').textContent='Не удалось сохранить в облаке. Проверьте интернет и измените любое поле');
 }
 function el(tag,props,...kids){const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n}
-function drawList(){
-  $('estlist').replaceChildren(...all.map(e=>{const t=totals(e).find(r=>r[0]==='Итого');
-    return el('button',{className:'card-btn'+(e.id===cur.id?' cur':''),onclick:()=>{flush();show(e);go('est')}},
-      el('span',{className:'cb-text'},el('b',{textContent:e.client||e.address||'Без имени'}),el('small',{textContent:[e.num&&'№'+e.num,ruDate(e.date),e.kind].filter(Boolean).join(' · ')})),
-      el('span',{className:'cb-end'},el('b',{textContent:money(t?t[1]:0)}),chev()))}));
-  $('infosum').replaceChildren(el('b',{textContent:cur.client||cur.address||'Данные сметы'}),el('small',{textContent:[cur.num&&'№'+cur.num,ruDate(cur.date),cur.kind,cur.client&&cur.address].filter(v=>v&&v!==true).join(' · ')}));
-}
 function drawRooms(){
   const ids=[];if(cur.rows.length&&!cur.rows[0].sec)ids.push(-1);cur.rows.forEach((r,i)=>{if(r.sec)ids.push(i)});
   $('rooms').replaceChildren(...(ids.length?ids.map(i=>{
@@ -416,14 +460,11 @@ function drawRooms(){
 function drawTotals(){
   drawRooms();
   $('totals').replaceChildren(...totals(cur).map(([k,v])=>el('div',{className:'sum'+(/Итого|Остаток/.test(k)?' big':'')},el('span',{textContent:k}),el('span',{textContent:money(v)}))));
-  drawDock();
+  drawDock();if(mineUpd)mineUpd();
 }
 function remover(r,i){
-  const del=el('button',{className:'del',textContent:'Убрать'});
-  del.onclick=()=>{
-    if((r.name||r.qty||r.price)&&del.textContent==='Убрать'){del.textContent='Точно убрать?';return}
-    cur.rows.splice(i,1);drawRows();drawTotals();save()};
-  return del;
+  return el('button',{className:'del',textContent:'Убрать',onclick:()=>{cur.rows.splice(i,1);drawRows();drawTotals();save();
+    Shell.toast('Работа убрана',()=>{cur.rows.splice(i,0,r);drawRows();drawTotals();save()})}});
 }
 function drawRows(){
   if(R.screen!=='room')return;
@@ -454,11 +495,110 @@ function drawRows(){
   $('rows').replaceChildren(...nodes);
   $('roomempty').hidden=nodes.length>0;$('qtyhint').hidden=!nodes.length;
 }
+// ===== статусы, фильтр, расходы, выезды, фото =====
+const STAT=['Черновик','Отправлена','Согласована','Оплачена'];
+const F={q:'',st:''};
+const daysSince=d=>d?Math.floor((Date.now()-new Date(d+'T00:00:00'))/864e5):0;
+const dayLabel=d=>{const t=today();if(d===t)return'Сегодня';if(d===new Date(Date.now()+864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10))return'Завтра';
+  return new Date(d+'T00:00:00').toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})};
+function drawStatus(){
+  $('statuschips').replaceChildren(...STAT.map(s=>{const b=el('button',{textContent:s,onclick:()=>{cur.status=s;if(s==='Отправлена'&&!cur.sent)cur.sent=today();drawStatus();drawList();save()}});b.setAttribute('aria-pressed',s===cur.status);return b}));
+  const d=daysSince(cur.sent);
+  $('statusnote').textContent=cur.status==='Отправлена'&&cur.sent?'Отправлена '+ruDate(cur.sent)+(d>=3?'. Без ответа '+d+' дн.: самое время напомнить заказчику.':''):'';
+}
+function drawList(){
+  const q=F.q.trim().toLowerCase();
+  const items=all.filter(e=>(!F.st||(e.status||'Черновик')===F.st)&&(!q||((e.client||'')+' '+(e.address||'')+' '+(e.num||'')).toLowerCase().includes(q)));
+  $('estfilter').replaceChildren(...['',...STAT].map(s=>{const b=el('button',{textContent:s||'Все',onclick:()=>{F.st=s;drawList()}});b.setAttribute('aria-pressed',s===F.st);return b}));
+  $('estlist').replaceChildren(...(items.length?items.map(e=>{
+    const t=totals(e).find(r=>r[0]==='Итого'),st=e.status||'Черновик',d=daysSince(e.sent),late=st==='Отправлена'&&d>=3;
+    return el('button',{className:'card-btn'+(e.id===cur.id?' cur':''),onclick:()=>{flush();show(e);go('est')}},
+      el('span',{className:'cb-text'},el('b',{textContent:e.client||e.address||'Без имени'}),
+        el('small',{textContent:[e.num&&'№'+e.num,ruDate(e.date),e.kind].filter(Boolean).join(' · ')}),
+        el('span',{className:'badge b'+STAT.indexOf(st)+(late?' late':''),textContent:late?'Без ответа '+d+' дн.':st})),
+      el('span',{className:'cb-end'},el('b',{textContent:money(t?t[1]:0)}),chev()))}):[el('p',{className:'hint',textContent:all.length?'Ничего не найдено.':'Смет пока нет. Нажмите «+ Новая смета».'})]));
+  $('infosum').replaceChildren(el('b',{textContent:cur.client||cur.address||'Данные сметы'}),el('small',{textContent:[cur.num&&'№'+cur.num,ruDate(cur.date),cur.kind,cur.client&&cur.address].filter(v=>v&&v!==true).join(' · ')}));
+}
+$('estsearch').oninput=()=>{F.q=$('estsearch').value;drawList()};
+// расходы и прибыль (для себя)
+let mineUpd=null;
+function drawMine(){
+  const rows=cur.exp,sumK=()=>rows.reduce((a,x)=>a+Math.round((calc(x.sum)||0)*100),0),prof=el('div',{className:'stack'});
+  mineUpd=()=>{const t=totals(cur).find(r=>r[0]==='Итого'),rev=t?t[1]:0,sp=sumK(),net=rev-sp;
+    prof.replaceChildren(
+      el('div',{className:'sum'},el('span',{textContent:'Сумма сметы'}),el('b',{textContent:money(rev)})),
+      el('div',{className:'sum'},el('span',{textContent:'Мои расходы'}),el('b',{textContent:money(sp)})),
+      el('div',{className:'sum big'},el('span',{textContent:'Чистыми'}),el('span',{textContent:money(net)})),
+      ...(rev>0?[el('p',{className:'hint',textContent:'Это '+Math.round(net*100/rev)+'% от суммы сметы. В смету и PDF не попадает.'})]:[]))};
+  $('explist').replaceChildren(...rows.map((x,i)=>{
+    const n=el('input',{value:x.name,placeholder:'Бензин, помощник…'}),s=el('input',{value:x.sum,inputMode:'decimal',placeholder:'₽'});
+    n.oninput=()=>{x.name=n.value;save()};
+    s.oninput=()=>{x.sum=s.value;s.classList.toggle('bad',Number.isNaN(calc(s.value)));mineUpd();save()};
+    return el('div',{className:'exprow'},el('label',{},'Статья',n),el('label',{},'Сумма, ₽',s),
+      el('button',{className:'del',textContent:'✕','aria-label':'Убрать расход',onclick:()=>{rows.splice(i,1);drawMine();save();Shell.toast('Расход убран',()=>{rows.splice(i,0,x);drawMine();save()})}}))}),prof);
+  $('expchips').replaceChildren(...['Бензин','Материалы','Помощник','Инструмент','Другое'].map(n=>el('button',{textContent:'+ '+n,onclick:()=>{rows.push({name:n==='Другое'?'':n,sum:''});drawMine();save();[...$('explist').querySelectorAll('input')].slice(-2)[1]?.focus()}})));
+  mineUpd();
+}
+// выезды и заметки
+function drawVisits(){
+  $('visits').replaceChildren(...cur.visits.map((v,i)=>{
+    const d=el('input',{type:'date',value:v.date}),t=el('input',{type:'time',value:v.time||''}),x=el('input',{value:v.text||'',placeholder:'Замер, привезти плитку…'});
+    d.oninput=()=>{v.date=d.value;save()};t.oninput=()=>{v.time=t.value;save()};x.oninput=()=>{v.text=x.value;save()};
+    return el('div',{className:'stack visit'},el('div',{className:'row'},el('label',{},'Дата',d),el('label',{},'Время',t)),el('label',{},'Что делать',x),
+      el('button',{className:'del',textContent:'Убрать выезд',onclick:()=>{cur.visits.splice(i,1);drawVisits();save();Shell.toast('Выезд убран',()=>{cur.visits.splice(i,0,v);drawVisits();save()})}}))}));
+}
+$('visitadd').onclick=()=>{cur.visits.push({date:today(),time:'',text:''});drawVisits();save()};
+function drawVisitList(){
+  const t=today(),list=[];all.forEach(e=>(e.visits||[]).forEach(v=>{if(v.date)list.push({e,v})}));
+  const key=x=>x.v.date+' '+(x.v.time||'');
+  const up=list.filter(x=>x.v.date>=t).sort((a,b)=>key(a)<key(b)?-1:1),past=list.filter(x=>x.v.date<t).sort((a,b)=>key(a)<key(b)?1:-1).slice(0,5);
+  const card=x=>el('button',{className:'card-btn',onclick:()=>{flush();show(x.e);go('est')}},
+    el('span',{className:'cb-text'},el('b',{textContent:(x.v.time?x.v.time+' · ':'')+(x.e.client||x.e.address||'Без имени')}),el('small',{textContent:x.v.text||x.e.address||''})),el('span',{className:'cb-end'},chev()));
+  const out=[];let last='';
+  up.forEach(x=>{if(x.v.date!==last){last=x.v.date;out.push(el('h2',{className:'sect',textContent:dayLabel(x.v.date)}))}out.push(card(x))});
+  if(!up.length)out.push(el('p',{className:'hint',textContent:'Выездов пока нет. Добавь выезд внутри сметы: раздел «Заметки и выезды».'}));
+  if(past.length)out.push(el('h2',{className:'sect',textContent:'Недавно были'}),...past.map(card));
+  $('visitlist').replaceChildren(...out);
+}
+// фото объекта: хранятся только на этом устройстве
+const PH={kind:'До'};
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((ok,no)=>{const r=indexedDB.open('smeta-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+  const tx=async(mode,fn)=>{const d=await open();return new Promise((ok,no)=>{const t=d.transaction('p',mode),q=fn(t.objectStore('p'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})};
+  return{put:r=>tx('readwrite',s=>s.put(r)),del:id=>tx('readwrite',s=>s.delete(id)),all:()=>tx('readonly',s=>s.getAll())}})();
+let photoUrls=[];
+async function drawPhotos(){
+  const id=cur.id;
+  $('photokind').replaceChildren(...['До','После'].map(k=>{const b=el('button',{textContent:k,onclick:()=>{PH.kind=k;drawPhotos()}});b.setAttribute('aria-pressed',k===PH.kind);return b}));
+  let recs=[];try{recs=(await idb.all()).filter(r=>r.est===id&&r.kind===PH.kind).sort((a,b)=>a.t-b.t)}catch{$('photomsg').textContent='Фото на этом устройстве недоступны.';return}
+  if(cur.id!==id)return;
+  photoUrls.forEach(URL.revokeObjectURL);photoUrls=[];
+  $('photomsg').textContent=recs.length?'':'Фото «'+PH.kind.toLowerCase()+'» пока нет.';
+  $('photogrid').replaceChildren(...recs.map(r=>{const u=URL.createObjectURL(r.blob);photoUrls.push(u);
+    return el('button',{className:'ph',onclick:()=>viewPhoto(r,u),'aria-label':'Открыть фото'},el('img',{src:u,alt:'Фото '+PH.kind}))}));
+}
+function viewPhoto(r,u){
+  const o=el('div',{className:'pv'},el('div',{className:'pv-bar'},el('strong',{textContent:'Фото «'+r.kind.toLowerCase()+'»'}),el('button',{className:'main',textContent:'Закрыть',onclick:()=>o.remove()})),
+    el('img',{src:u,alt:'Фото'}),el('button',{className:'del',textContent:'Удалить фото',onclick:async()=>{await idb.del(r.id);o.remove();drawPhotos();Shell.toast('Фото удалено')}}));
+  document.body.append(o);
+}
+async function shrink(file){
+  const bmp=await createImageBitmap(file),k=Math.min(1,1280/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return new Promise(ok=>c.toBlob(ok,'image/jpeg',.8));
+}
+$('photoadd').onclick=()=>$('photofile').click();
+$('photofile').onchange=async()=>{
+  const files=[...$('photofile').files],id=cur.id,kind=PH.kind;$('photofile').value='';
+  try{for(const f of files){const blob=await shrink(f);await idb.put({id:uid(),est:id,kind,t:Date.now(),blob})}}
+  catch{Shell.toast('Не получилось сохранить фото')}
+  drawPhotos();
+};
 function show(e){
   if(!e.max)e.max=all.find(a=>a.max)?.max||'';
   if(e.owner===undefined)e.owner='';
-  cur=e;if($('picker').hidden===false)closePicker();FIELDS.forEach(f=>$(f).value=e[f]||'');drawList();drawRooms();drawTotals();drawRows();
-  $('preview').replaceChildren();$('msg').textContent='';$('plain').hidden=true;$('remove').textContent='Удалить смету';
+  e.status=e.status||'Черновик';e.sent=e.sent||'';e.visits=e.visits||[];e.exp=e.exp||[];e.notes=e.notes||'';
+  cur=e;if($('picker').hidden===false)closePicker();FIELDS.forEach(f=>$(f).value=e[f]||'');drawList();drawRooms();drawTotals();drawRows();drawStatus();drawMine();drawVisits();drawPhotos();
+  $('preview').replaceChildren();$('msg').textContent='';$('plain').hidden=true;
 }
 FIELDS.forEach(f=>$(f).oninput=()=>{cur[f]=$(f).value;drawTotals();drawList();refreshBar();save()});
 // разделы работ: "Стены. Название"
@@ -526,9 +666,25 @@ $('roomchips').replaceChildren(...['Санузел','Ванная','Туалет
   go('room',k);if(name)openPicker(k);else $('roomname').focus()}})));
 $('roomname').oninput=()=>{cur.rows[R.room].name=$('roomname').value;refreshBar();save()};
 $('roomdel').onclick=()=>{
-  const n=segIdx(R.room).filter(i=>cur.rows[i].name||cur.rows[i].qty||cur.rows[i].price).length;
-  if(n&&$('roomdel').textContent==='Удалить помещение'){$('roomdel').textContent='Точно удалить? Работ внутри: '+n;return}
-  cur.rows.splice(R.room,1+segIdx(R.room).length);drawTotals();save();go('est')};
+  const k=R.room,block=cur.rows.splice(k,1+segIdx(k).length);drawTotals();save();go('est');
+  Shell.toast('Помещение удалено',()=>{cur.rows.splice(k,0,...block);drawTotals();save()})};
+// размеры помещения: площади для подстановки
+const dimN=id=>{const v=calc($(id).value);return Number.isNaN(v)?0:v||0};
+const r2=v=>String(+v.toFixed(2)).replace('.',',');
+const dimAreas=()=>{const l=dimN('dl'),w=dimN('dw'),h=dimN('dh'),op=dimN('dop');return{floor:l*w,walls:Math.max(0,2*(l+w)*h-op),perim:2*(l+w)}};
+function drawDims(){
+  const a=dimAreas();
+  $('dimres').replaceChildren(
+    el('div',{className:'sum'},el('span',{textContent:'Пол и потолок'}),el('b',{textContent:r2(a.floor)+' м²'})),
+    el('div',{className:'sum'},el('span',{textContent:'Стены без проёмов'}),el('b',{textContent:r2(a.walls)+' м²'})),
+    el('div',{className:'sum'},el('span',{textContent:'Периметр'}),el('b',{textContent:r2(a.perim)+' м.п.'})));
+}
+['dl','dw','dh','dop'].forEach(id=>$(id).oninput=()=>{const sec=cur.rows[R.room];if(sec&&R.room>=0){sec.dims={l:$('dl').value,w:$('dw').value,h:$('dh').value,op:$('dop').value};save()}
+  $(id).classList.toggle('bad',Number.isNaN(calc($(id).value)));drawDims()});
+function loadDims(){const d=(R.room>=0&&cur.rows[R.room].dims)||{};$('dl').value=d.l||'';$('dw').value=d.w||'';$('dh').value=d.h||'';$('dop').value=d.op||'';$('dimbox').hidden=R.room<0;$('dimbox').open=false;drawDims()}
+$('dimfill').onclick=()=>{const a=dimAreas();let n=0;
+  segIdx(R.room).forEach(i=>{const r=cur.rows[i];if(r.qty||r.unit!=='м.кв.')return;const c=catOf(r.name),v=c==='Пол'||c==='Потолок'?a.floor:c==='Стены'?a.walls:0;if(v>0){r.qty=r2(v);n++}});
+  drawRows();drawTotals();save();Shell.toast(n?'Подставлено в строк: '+n:'Нет пустых строк, куда подставить')};
 $('target').onchange=drawPicker;
 const closePicker=()=>{$('picker').hidden=true;document.body.style.overflow=''};
 $('done').onclick=closePicker;
@@ -546,12 +702,12 @@ $('own').onclick=()=>{
 };
 const flush=()=>{if(cur){clearTimeout(timer);push(cur,saveLocal())}};
 function newEstimate(){flush();const e=blank();all.unshift(e);show(e);save();go('est');$('info').open=true;$('client').focus()}
-$('copy').onclick=()=>{flush();const e={...JSON.parse(JSON.stringify(cur)),id:uid(),num:'',date:today()};all.unshift(e);show(e);save();go('est');Shell.toast('Копия создана')};
+$('copy').onclick=()=>{flush();const e={...JSON.parse(JSON.stringify(cur)),id:uid(),num:'',date:today(),status:'Черновик',sent:'',visits:[],exp:[]};all.unshift(e);show(e);save();go('est');Shell.toast('Копия создана')};
 $('remove').onclick=()=>{
-  if($('remove').textContent==='Удалить смету'){$('remove').textContent='Точно удалить?';return}
-  clearTimeout(timer);const id=cur.id;all=all.filter(e=>e.id!==id);
+  clearTimeout(timer);const id=cur.id,e=cur,idx=all.indexOf(e);all=all.filter(x=>x.id!==id);
   if(col)chain=chain.then(()=>col.doc(id).delete()).catch(()=>$('status').textContent='Не удалось удалить в облаке');
-  const next=all[0]||blank();if(!all.length)all.push(next);show(next);saveLocal();go('list');
+  const wasLast=!all.length,next=all[0]||blank();if(wasLast)all.push(next);show(next);saveLocal();go('list');
+  Shell.toast('Смета удалена',()=>{if(wasLast)all=all.filter(x=>x!==next);all.splice(Math.min(idx,all.length),0,e);show(e);saveLocal();push(e,true);go('est')});
 };
 // без пустых строк и помещений; помещение без названия не сливается с соседним
 const filled=()=>cur.rows.filter(r=>r.sec||r.name||r.qty||r.price)
@@ -740,15 +896,16 @@ $('priceadd').onclick=()=>{const p={cat:priceCat,name:'',unit:'м.кв.',price:'
 // ===== Резервная копия в Excel =====
 const SHEETS={
   prices:['Расценки',['Раздел','Название','Ед.','Цена']],
-  est:['Сметы',['Код','Договор №','Дата','Вид','Заказчик','Адрес','Скидка %','Аванс','Название','Телефон','Почта','Сайт','Ссылка MAX','Текст под сметой','Имя']],
+  est:['Сметы',['Код','Договор №','Дата','Вид','Заказчик','Адрес','Скидка %','Аванс','Название','Телефон','Почта','Сайт','Ссылка MAX','Текст под сметой','Имя','Статус','Отправлена','Заметки по объекту','Выезды (JSON)','Расходы (JSON)']],
   rows:['Строки',['Код сметы','Тип','Название','Ед.','Кол-во','Цена']]
 };
-const EKEYS=['id','num','date','kind','client','address','discount','advance','master','phone','email','site','max','note','owner'];
+const EKEYS=['id','num','date','kind','client','address','discount','advance','master','phone','email','site','max','note','owner','status','sent','notes','visitsJ','expJ'];
+const OPT=['Имя','Статус','Отправлена','Заметки по объекту','Выезды (JSON)','Расходы (JSON)'];
 const NUMERIC=v=>{const s=String(v??'').trim();return /^-?(0|[1-9]\d{0,11})([.,]\d+)?$/.test(s)?+s.replace(',','.'):s};
 function sheetData(){
   return[
     [SHEETS.prices,prices.items.map(p=>[p.cat,p.name,p.unit,NUMERIC(p.price)]),[16,70,10,12]],
-    [SHEETS.est,all.map(e=>EKEYS.map(k=>k==='discount'||k==='advance'?NUMERIC(e[k]):e[k]||'')),[16,12,12,18,24,32,10,10,26,16,16,24,28,60,16]],
+    [SHEETS.est,all.map(e=>EKEYS.map(k=>k==='discount'||k==='advance'?NUMERIC(e[k]):k==='visitsJ'?((e.visits||[]).length?JSON.stringify(e.visits):''):k==='expJ'?((e.exp||[]).length?JSON.stringify(e.exp):''):e[k]||'')),[16,12,12,18,24,32,10,10,26,16,16,24,28,60,16,14,14,40,30,30]],
     [SHEETS.rows,all.flatMap(e=>e.rows.map(r=>r.sec?[e.id,'помещение',r.name,'','','']:[e.id,'работа',r.name,r.unit,NUMERIC(r.qty),NUMERIC(r.price)])),[16,12,70,10,14,12]]
   ];
 }
@@ -814,7 +971,7 @@ async function readXlsx(buf){
 // разбор копии: ничего не меняет, только собирает данные
 function parseBackup(book){
   for(const [name,head] of Object.values(SHEETS)){
-    const missing=!book[name]?'нет листа «'+name+'»':head.filter(h=>h!=='Имя'&&!book[name].head.includes(h)).map(h=>'нет столбца «'+h+'» на листе «'+name+'»')[0];
+    const missing=!book[name]?'нет листа «'+name+'»':head.filter(h=>!OPT.includes(h)&&!book[name].head.includes(h)).map(h=>'нет столбца «'+h+'» на листе «'+name+'»')[0];
     if(missing)throw new Error('В файле '+missing+'.');
   }
   const str=v=>typeof v==='number'?String(+v.toFixed(6)).replace('.',','):String(v??'').trim();
@@ -827,6 +984,8 @@ function parseBackup(book){
   book['Сметы'].rows.forEach((r,i)=>{
     const e={};EKEYS.forEach((k,j)=>e[k]=str(r[SHEETS.est[1][j]]));
     if(!book['Сметы'].head.includes('Имя'))e.owner='';
+    e.status=STAT.includes(e.status)?e.status:'Черновик';
+    try{e.visits=JSON.parse(e.visitsJ||'[]')}catch{e.visits=[]}try{e.exp=JSON.parse(e.expJ||'[]')}catch{e.exp=[]}delete e.visitsJ;delete e.expJ;
     e.id=e.id.replace(/[^\w-]/g,'')||uid()+i;e.date=date(r['Дата']);e.kind=/факт/i.test(e.kind)?'Фактическая':'Предварительная';
     num(r['Скидка %']);num(r['Аванс']);e.rows=[];e.t=Date.now()-i;map.set(e.id,e)});
   let last='',lost=0;
@@ -1508,7 +1667,86 @@ addEventListener('resize',()=>{if(!document.getElementById('calcView').hidden)re
 })();
 </script>
 <script>
-(()=>{let v='smeta';try{v=localStorage.getItem('view')||v}catch{}if(v==='calc')Shell.go.calc()})();
+// ===== Материалы плиточника: клей, затирка, гидроизоляция, грунтовка, плитка, крестики. Только для себя =====
+(()=>{
+const KEY='glue-v2',NOTCH=[4,6,8,10,12],GLUE_KG_MM=0.4,DBL=1.3;
+const TILES=[['Мозаика 30×30',30,30,6,2],['100×100',100,100,8,2],['200×200',200,200,8,2],['300×300',300,300,9,2],['300×600',300,600,9,2],['600×600',600,600,10,2],['600×1200',600,1200,10,2],['Свой размер',0,0,0,0]];
+const MODES=['Площадь, м²','Пол: длина × ширина','Стены: периметр × высота'];
+const notchFor=m=>m<=100?0:m<=200?1:m<=300?2:m<=600?3:4;
+const root=document.getElementById('glueView');
+const fresh=()=>({name:'Пол',mode:0,area:'',l:'',w:'',h:'',op:'',tile:5,tl:'600',tw:'600',th:'10',joint:'2',notch:3,dbl:false,wp:false,pr:true});
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.items)&&d.items.length)return d}catch{}
+  return{reserve:'10',tres:'10',bag:'25',price:'',hydro:'1,5',primer:'0,2',items:[fresh()]}}
+let D=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}};
+const num=v=>{const n=calc(String(v??'').trim());return Number.isNaN(n)?0:n||0};
+const f1=v=>v.toLocaleString('ru-RU',{maximumFractionDigits:1});
+const f2=v=>v.toLocaleString('ru-RU',{maximumFractionDigits:2});
+const area=it=>it.mode===1?num(it.l)*num(it.w):it.mode===2?Math.max(0,2*(num(it.l)+num(it.w))*num(it.h)-num(it.op)):num(it.area);
+function calcItem(it){
+  const A=area(it),L=num(it.tl)||1,W=num(it.tw)||1;
+  return{A,glue:A*NOTCH[it.notch]*GLUE_KG_MM*(it.dbl?DBL:1),grout:A*(L+W)/(L*W)*num(it.th)*num(it.joint)*1.6,
+    hydro:it.wp?A*num(D.hydro):0,primer:it.pr?A*num(D.primer):0,pcs:A/(L*W/1e6)};
+}
+function sums(){
+  const s={A:0,glue:0,grout:0,hydro:0,primer:0,pcs:0};
+  D.items.forEach(it=>{const r=calcItem(it);Object.keys(s).forEach(k=>s[k]+=r[k])});
+  const pct=Math.min(100,Math.max(0,num(D.reserve))),tp=Math.min(100,Math.max(0,num(D.tres))),k=1+pct/100,bag=Math.max(1,num(D.bag)||25);
+  const kg=s.glue*k,bags=Math.ceil(kg/bag-1e-9);
+  const rows=[['Клей плиточный',f1(kg)+' кг · мешков по '+f1(bag)+' кг: '+bags,kg],['Затирка',f2(s.grout*k)+' кг',s.grout],['Гидроизоляция',f1(s.hydro*k)+' кг',s.hydro],['Грунтовка',f1(s.primer*k)+' л',s.primer],
+    ['Плитка с запасом '+f1(tp)+'%',f2(s.A*(1+tp/100))+' м² · '+Math.ceil(s.pcs*(1+tp/100))+' шт',s.A],['Крестики',Math.ceil(s.pcs*k)+' шт',s.pcs],['СВП, зажимы (2 на плитку)',Math.ceil(s.pcs*2*k)+' шт',s.pcs]].filter(r=>r[2]>0);
+  return{rows,bags,pct,cost:bags*num(D.price),A:s.A};
+}
+function field(label,value,onInput,props){const i=el('input',{value,inputMode:'decimal',...props});i.oninput=()=>{onInput(i.value);i.classList.toggle('bad',Number.isNaN(calc(i.value)))};return el('label',{},label,i)}
+function select(label,options,sel,onChange){const s=el('select',{},...options.map(o=>el('option',{textContent:o})));s.value=options[sel];s.onchange=()=>onChange(s.selectedIndex);return el('label',{},label,s)}
+const check=(text,on,fn)=>el('label',{className:'c-check'},Object.assign(el('input',{type:'checkbox',checked:on}),{onchange(){fn(this.checked);save();render()}}),text);
+let outs=[],total;
+function recalc(){
+  D.items.forEach((it,i)=>{const r=calcItem(it);outs[i].textContent=r.A?'Площадь '+f2(r.A)+' м² · клей '+f1(r.glue)+' кг · затирка '+f2(r.grout)+' кг':'Впишите размеры'});
+  const t=sums();
+  total.replaceChildren(...(t.rows.length?t.rows.map(([n,v])=>el('div',{className:'c-mat'},el('span',{textContent:n}),el('b',{textContent:v}))):[el('p',{className:'hint',textContent:'Впишите площадь или размеры.'})]),
+    ...(t.cost?[el('div',{className:'sum big'},el('span',{textContent:'Клей, стоимость'}),el('span',{textContent:money(Math.round(t.cost*100))}))]:[]),
+    el('p',{className:'hint',textContent:'Запас '+f1(t.pct)+'% уже учтён в клее, затирке, гидроизоляции, грунтовке и крестиках.'}),
+    btn('Скопировать список',async()=>{const text='Материалы:\n'+t.rows.map(r=>r[0]+': '+r[1]).join('\n');try{await navigator.clipboard.writeText(text);Shell.toast('Скопировано')}catch{Shell.toast('Не получилось скопировать')}}));
+  Shell.dock({label:'Клея с запасом',sum:t.bags+' меш.',btn:'+ Поверхность',onclick:()=>{D.items.push(fresh());save();render()}});
+}
+const btn=(text,onclick)=>el('button',{textContent:text,onclick});
+function render(){
+  if(root.hidden)return;
+  outs=[];
+  const cards=D.items.map((it,i)=>{
+    const out=el('p',{className:'hint'});outs.push(out);
+    const dims=it.mode===0?[field('Площадь, м² (можно считать: 3,2*2,7)',it.area,v=>{it.area=v;save();recalc()})]
+      :[el('div',{className:'row'},field('Длина, м',it.l,v=>{it.l=v;save();recalc()}),field('Ширина, м',it.w,v=>{it.w=v;save();recalc()}),...(it.mode===2?[field('Высота, м',it.h,v=>{it.h=v;save();recalc()})]:[])),
+        ...(it.mode===2?[field('Проёмы, м²',it.op,v=>{it.op=v;save();recalc()})]:[])];
+    return el('div',{className:'box'},
+      el('label',{},'Поверхность',Object.assign(el('input',{value:it.name,placeholder:'Пол ванной, стена…'}),{oninput(){it.name=this.value;save()}})),
+      select('Как вводить',MODES,it.mode,k=>{it.mode=k;save();render()}),...dims,
+      select('Плитка',TILES.map(t=>t[0]),it.tile,k=>{it.tile=k;const t=TILES[k];if(t[1]){it.tl=String(t[1]);it.tw=String(t[2]);it.th=String(t[3]);it.joint=String(t[4]);it.notch=notchFor(Math.max(t[1],t[2]));it.dbl=Math.max(t[1],t[2])>=600}save();render()}),
+      ...(it.tile===TILES.length-1?[el('div',{className:'row'},field('Длина плитки, мм',it.tl,v=>{it.tl=v;save();recalc()}),field('Ширина, мм',it.tw,v=>{it.tw=v;save();recalc()}))]:[]),
+      el('div',{className:'row'},field('Толщина, мм',it.th,v=>{it.th=v;save();recalc()}),field('Шов, мм',it.joint,v=>{it.joint=v;save();recalc()})),
+      select('Зуб шпателя, мм',NOTCH.map(n=>n+' мм'),it.notch,k=>{it.notch=k;save();render()}),
+      check('Наносить клей и на плитку (+30%)',it.dbl,v=>it.dbl=v),check('Гидроизоляция',it.wp,v=>it.wp=v),check('Грунтовка основания',it.pr,v=>it.pr=v),
+      out,el('button',{className:'del',textContent:'Убрать поверхность',onclick(){const k=D.items.indexOf(it);D.items.splice(k,1);if(!D.items.length)D.items.push(fresh());save();render();
+        Shell.toast('Поверхность убрана',()=>{D.items.splice(k,0,it);save();render()})}}));
+  });
+  total=el('div',{className:'c-list'});
+  root.replaceChildren(
+    el('p',{className:'hint',textContent:'Только для себя: в смету и PDF это не попадает. Нормы приблизительные, на твоих смесях могут отличаться.'}),
+    ...cards,
+    el('div',{className:'box'},el('strong',{textContent:'Настройки'}),
+      el('div',{className:'row'},field('Запас, %',D.reserve,v=>{D.reserve=v;save();recalc()}),field('Запас плитки, %',D.tres,v=>{D.tres=v;save();recalc()})),
+      el('div',{className:'row'},field('Мешок клея, кг',D.bag,v=>{D.bag=v;save();recalc()}),field('Цена мешка, ₽',D.price,v=>{D.price=v;save();recalc()})),
+      el('div',{className:'row'},field('Гидроизоляция, кг/м²',D.hydro,v=>{D.hydro=v;save();recalc()}),field('Грунтовка, л/м²',D.primer,v=>{D.primer=v;save();recalc()}))),
+    el('div',{className:'box'},el('strong',{textContent:'Итого материалов'}),total));
+  recalc();Shell.bar('Материалы плиточника',null);
+}
+Shell.go.glue=()=>{Shell.only('glueView');Shell.mark('glue');window.scrollTo(0,0);render()};
+})();
+</script>
+<script>
+window.appBack=()=>Shell.back();
+(()=>{let v='smeta';try{v=localStorage.getItem('view')||v}catch{}if(v==='calc')Shell.go.calc();if(v==='glue')Shell.go.glue()})();
 </script>
 
 </body></html>
