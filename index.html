@@ -6,6 +6,10 @@
 <meta name="apple-mobile-web-app-title" content="Смета">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b63e5">
+<meta name="mobile-web-app-capable" content="yes">
+
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
 </head><body>
 <script>
@@ -608,7 +612,7 @@ function save(){
   timer=setTimeout(()=>push(snap,ok),700);
 }
 function push(e,ok){
-  if(!col){$('status').textContent=ok?'Сохранено на этом айфоне':'Не удалось сохранить: не закрывайте страницу, сделайте PDF';return}
+  if(!col){$('status').textContent=ok?'Сохранено на этом телефоне':'Не удалось сохранить: не закрывайте страницу, сделайте PDF';return}
   const data=JSON.parse(JSON.stringify(e));
   chain=chain.then(()=>col.doc(e.id).set(data)).then(()=>$('status').textContent='Сохранено',()=>$('status').textContent='Не удалось сохранить в облаке. Проверьте интернет и измените любое поле');
 }
@@ -1160,7 +1164,7 @@ function seedPrices(){
 function localPrices(){try{return JSON.parse(localStorage.getItem(PLS))}catch{return null}}
 function pushPrices(){
   let ok=true;try{localStorage.setItem(PLS,JSON.stringify(prices))}catch{ok=false}
-  if(!col){$('status').textContent=ok?'Сохранено на этом айфоне':'Не удалось сохранить расценки. Сделайте копию в Excel';return}
+  if(!col){$('status').textContent=ok?'Сохранено на этом телефоне':'Не удалось сохранить расценки. Сделайте копию в Excel';return}
   const data=JSON.parse(JSON.stringify(prices));
   chain=chain.then(()=>col.doc('_prices').set(data)).then(()=>$('status').textContent='Сохранено',()=>$('status').textContent='Не удалось сохранить расценки в облаке');
 }
@@ -1325,7 +1329,7 @@ async function start(){
   prices=found||seedPrices();if(!found)pushPrices();
   show(all[0]);document.getElementById('smetaView').inert=false;
   if(!document.getElementById('smetaView').hidden){refreshBar();drawDock()}
-  $('status').textContent=col?'Сметы сохраняются в вашем аккаунте':cloudFail?'Нет связи с облаком, пока сохраняю на этом айфоне':'Сметы сохраняются на этом айфоне';
+  $('status').textContent=col?'Сметы сохраняются в вашем аккаунте':cloudFail?'Нет связи с облаком, пока сохраняю на этом телефоне':'Сметы сохраняются на этом телефоне';
 }
 start();
 </script>
@@ -1334,4 +1338,5 @@ window.appBack=()=>Shell.back();
 initSettings();
 </script>
 
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body></html>
