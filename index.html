@@ -207,6 +207,69 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 details.box{display:block}
 details.box>*:not(summary){margin-top:12px}
 #visitadd,#photoadd,#priceadd.alt{background:transparent;border:1.5px solid color-mix(in srgb,var(--acc) 40%,transparent);width:100%}
+/* v2.3 */
+#tabs{left:12px;right:12px;max-width:640px;margin:0 auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 8px 28px rgba(0,0,0,.16)}
+#tabs>div{max-width:none}
+#tabs button{min-height:50px;border-radius:999px;gap:1px}
+#tabs [aria-current="true"]{background:var(--soft)}
+#tabs .tabadd{flex:.9;background:transparent!important}
+#tabs .tabadd span{width:46px;height:46px;margin-top:0;box-shadow:none}
+#tabs .tabadd svg{width:24px;height:24px}
+body.sub #tabs{display:none}
+#dock{bottom:0;padding:20px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px))}
+#toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+main{padding-block:6px calc(110px + env(safe-area-inset-bottom,0px))}
+#estfilter,#statuschips{display:flex;flex-wrap:nowrap;gap:0;background:var(--search);border-radius:999px;padding:3px;overflow-x:auto;scrollbar-width:none}
+#statuschips::-webkit-scrollbar{display:none}
+#statuschips button{flex:1 0 auto;min-height:34px;padding:5px 8px;font-size:12.5px;font-weight:600;background:transparent;border:0;color:var(--mute);border-radius:999px;white-space:nowrap}
+#statuschips [aria-pressed="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.nums input,.nums select,.price .row input,.price .row select{height:54px;padding-top:0;padding-bottom:0;line-height:normal}
+.work textarea,.price textarea{min-height:0;height:auto;resize:none;overflow:hidden}
+.work>label:first-child{flex:none}
+.del{border:1.5px solid color-mix(in srgb,var(--bad) 45%,transparent);border-radius:999px;background:color-mix(in srgb,var(--bad) 8%,transparent);padding:6px 16px}
+.exprow .del{padding:6px 12px}
+details.box:not([open]){border-radius:999px;padding:6px 22px}
+.srow select,.srow input{border-color:transparent}
+/* v2.4 */
+.nums input,.nums select,.price .row input,.price .row select{height:46px;font-size:16px;padding-left:12px;padding-right:8px}
+.nums input,.price .row input{font-weight:500}
+.work textarea,.price textarea{font-size:19px;font-weight:500}
+.swipe{position:relative;border-radius:18px;overflow:hidden}
+.swacts{position:absolute;inset:0 0 0 auto;width:160px;display:flex}
+.swacts button{flex:1;border-radius:0;min-height:0;color:#fff;font-size:15px}
+.swcopy{background:var(--acc)}.swdel{background:var(--bad)}
+.swipe .card-btn{position:relative;transition:transform .2s;touch-action:pan-y}
+.card-btn.st3 .cb-end b{color:var(--ok)}
+.card-btn.st3{box-shadow:inset 4px 0 0 var(--ok)}
+.card-btn.st2{box-shadow:inset 4px 0 0 var(--warn)}
+.card-btn.st1{box-shadow:inset 4px 0 0 var(--acc)}
+.card-btn.stlate{box-shadow:inset 4px 0 0 #e8590c}
+.card-btn.stlate .cb-end b{color:#e8590c}
+.emptybox{display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:var(--card);border:1.5px dashed var(--line);border-radius:18px;padding:16px}
+.emptybox span{color:var(--mute);font-size:14px}
+.dimhint{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
+details[open] .dimhint{display:none}
+.swacts{inset:0;width:auto;justify-content:flex-end}
+.swacts button{flex:none;border-radius:0}
+.swcopy{width:160px;padding-left:80px;background:linear-gradient(90deg,transparent,var(--acc) 55%);box-shadow:none}
+.swdel{width:80px;border-radius:0 18px 18px 0!important}
+/* v2.5.2 компактнее */
+.work{gap:6px;padding:12px}
+.price{gap:6px;padding:12px}
+.work label,.price label{font-size:12px;gap:3px}
+.work textarea,.price textarea{font-size:16.5px;font-weight:500;padding:9px 12px;line-height:1.25}
+.work input,.work select,.price input,.price select{font-size:15.5px;font-weight:500;padding:0 10px}
+.nums input,.nums select,.price .row input,.price .row select{height:40px;font-size:15.5px;font-weight:500}
+.nums{gap:6px}
+.work .del,.price .del{min-height:30px;padding:3px 14px;font-size:12.5px}
+.work .sum strong,.work .sum>span{font-size:16px}
+.work button.keep,.work>button:last-child{min-height:38px;padding:8px 12px;font-size:14px}
+/* v2.5.3 компактная панель */
+#tabs{left:50%;right:auto;transform:translateX(-50%);width:min(348px,calc(100vw - 24px));margin:0;padding:4px;bottom:calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 6px 22px rgba(0,0,0,.14)}
+#tabs button{min-height:42px;padding:3px 0;font-size:9.5px;gap:0}
+#tabs svg{width:21px;height:21px}
+#tabs .tabadd span{width:38px;height:38px}
+#tabs .tabadd svg{width:21px;height:21px}
 </style>
 <header id="bar"><div><button id="navbtn" aria-label="Назад" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><strong id="barTitle">Сметы</strong><button id="barAct" aria-label="Настройки" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button></div></header>
 <main id="smetaView">
@@ -222,13 +285,15 @@ details.box>*:not(summary){margin-top:12px}
     <div class="row"><label>Договор №<input id="num"></label><label>от<input id="date" type="date"></label></div>
     <label>Вид сметы<select id="kind"><option>Предварительная</option><option>Фактическая</option></select></label>
     <label>Заказчик<input id="client"></label>
+    <label>Телефон заказчика (для себя, в смету не попадает)<input id="cphone" inputmode="tel" autocomplete="off"></label>
     <label>Адрес объекта<input id="address" placeholder="Адрес объекта"></label>
   </details>
   <div class="chips" id="statuschips"></div>
   <p class="hint" id="statusnote"></p>
   <h2 class="sect">Помещения</h2>
   <div id="rooms" class="stack"></div>
-  <div class="box" id="roomsbox"><strong>Добавить помещение</strong><div class="chips" id="roomchips"></div></div>
+  <div class="box" id="roomsbox"><strong>Добавить помещение</strong><div class="chips" id="roomchips"></div>
+    <div id="tplwrap" hidden><strong>Из шаблона</strong><div class="chips" id="tplchips"></div></div></div>
   <h2 class="sect">Итог</h2>
   <div class="box">
     <div class="row"><label>Скидка, %<input id="discount" inputmode="decimal"></label><label data-cs="Аванс">Аванс, ₽<input id="advance" inputmode="decimal"></label></div>
@@ -255,16 +320,17 @@ details.box>*:not(summary){margin-top:12px}
 </section>
 <section class="screen" data-screen="room" hidden>
   <div class="box" id="roomhead"><label>Название помещения<input id="roomname" placeholder="Санузел, кухня…"></label></div>
-  <details class="box" id="dimbox"><summary><b>Размеры помещения</b></summary>
+  <details class="box" id="dimbox"><summary><span><b>Размеры помещения</b><small class="dimhint" id="dimhint">Введи размеры — цифры подставятся в работы сами</small></span></summary>
     <div class="row"><label>Длина, м<input id="dl" inputmode="decimal"></label><label>Ширина, м<input id="dw" inputmode="decimal"></label><label>Высота, м<input id="dh" inputmode="decimal"></label></div>
     <label>Проёмы (окна, двери), м²<input id="dop" inputmode="decimal"></label>
     <div id="dimres" class="stack"></div>
-    <button id="dimfill" class="main">Подставить в пустые строки</button>
-    <p class="hint">Пол и потолок получают площадь пола, стены получают площадь стен. Заполняются только строки с пустым количеством и единицей «м.кв.».</p>
+    <p class="hint">Цифры сами подставляются в работы «Пол», «Потолок» и «Стены» (в м.кв.). Количество можно поправить руками: твоя правка не затирается.</p>
+    <button id="dimfill">Пересчитать в работах</button>
   </details>
   <p class="hint" id="qtyhint">В поле «Кол-во» можно писать расчёт: 3,2*2,7-1,6</p>
   <div id="rows" class="stack"></div>
-  <p class="hint" id="roomempty">Работ пока нет. Нажмите «+ Работы» внизу.</p>
+  <div class="emptybox" id="roomempty"><b>Работ пока нет</b><span>Добавь работы из расценок, размеры подставятся сами.</span><button class="main" id="roomaddbtn">+ Добавить работы</button></div>
+  <button id="tplsave">Сохранить комнату как шаблон</button>
   <button id="roomdel" class="del">Удалить помещение</button>
 </section>
 <section class="screen" id="prices" data-screen="prices" hidden>
@@ -293,7 +359,8 @@ details.box>*:not(summary){margin-top:12px}
     <label class="srow">Язык<select id="setLang"><option value="ru">Русский</option><option disabled>English — скоро</option><option disabled>Oʻzbekcha — скоро</option><option disabled>Тоҷикӣ — скоро</option></select></label>
     <label class="srow">Оформление<select id="setTheme"><option value="auto">Как в системе</option><option value="light">Светлое</option><option value="dark">Тёмное</option></select></label>
   </div>
-  <button class="card-btn" data-open="backup"><span class="cb-text"><b>Резервная копия</b><small>Сохранить и восстановить в Excel</small></span><span>›</span></button>
+  <button class="card-btn" data-open="templates"><span class="cb-text"><b>Шаблоны комнат</b><small>Готовые наборы работ для санузла, кухни…</small></span><span>›</span></button>
+  <button class="card-btn" data-open="backup"><span class="cb-text"><b>Экспорт и импорт</b><small>Сохранить в Excel и загрузить обратно</small></span><span>›</span></button>
   <button class="card-btn" data-open="about"><span class="cb-text"><b>О приложении</b><small>Версия, что нового</small></span><span>›</span></button>
   <p class="hint">Валюта и единицы меняют подписи и печатные формы. Суммы в уже составленных сметах не пересчитываются. Настройки хранятся на этом устройстве.</p>
 </section>
@@ -302,11 +369,17 @@ details.box>*:not(summary){margin-top:12px}
   <div class="group" id="aboutKv"></div>
   <p class="sect">Что нового</p>
   <div class="group"><ul class="news">
+    <li>Шаблоны комнат: готовый набор работ, количество считается по размерам</li>
+    <li>Свайп по смете: копия и удаление</li>
     <li>Компактное приложение только для смет</li>
     <li>Нижние вкладки и кнопка «+» для новой сметы</li>
     <li>Настройки: валюта, город, единицы, оформление, резервная копия</li>
     <li>Удобная для телефона версия сметы</li>
   </ul></div>
+</section>
+<section class="screen" data-screen="templates" hidden>
+  <p class="hint">Шаблон хранит набор работ и цены, а количество считается по размерам комнаты. Чтобы изменить шаблон: добавь комнату из шаблона, поправь работы и цены и снова нажми «Сохранить комнату как шаблон» с тем же названием.</p>
+  <div id="tpllist" class="stack"></div>
 </section>
 <section class="screen" data-screen="visits" hidden>
   <div id="visitlist" class="stack"></div>
@@ -314,10 +387,10 @@ details.box>*:not(summary){margin-top:12px}
 <section class="screen" data-screen="backup" hidden>
   <p class="hint">Копия в Excel: можно править на компьютере и вернуть обратно.</p>
   <div class="box">
-    <button id="backup" class="main">Сохранить копию</button>
-    <label>Восстановить из файла<input id="file" type="file" accept=".xlsx"></label>
+    <button id="backup" class="main">Экспорт в Excel</button>
+    <label>Импорт из файла Excel<input id="file" type="file" accept=".xlsx"></label>
     <p id="bmsg" class="hint" role="status"></p>
-    <button id="apply" class="main" hidden>Восстановить</button>
+    <button id="apply" class="main" hidden>Импортировать</button>
   </div>
 </section>
 <div id="picker" hidden>
@@ -340,7 +413,7 @@ details.box>*:not(summary){margin-top:12px}
   <div class="pbot"><button id="done" class="main">Готово</button></div>
 </div>
 </main>
-<nav id="tabs" aria-label="Разделы"><div><button data-go="list" aria-label="Сметы"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>Сметы</button><button data-go="prices" aria-label="Расценки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8zM7.5 8.5h.01"/></svg>Расценки</button><button data-go="add" class="tabadd" aria-label="Новая смета"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button><button data-go="me" aria-label="Профиль"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Профиль</button><button data-go="settings" aria-label="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Настройки</button></div></nav>
+<nav id="tabs" aria-label="Разделы"><div><button data-go="list" aria-label="Сметы"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>Сметы</button><button data-go="prices" aria-label="Расценки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8zM7.5 8.5h.01"/></svg>Расценки</button><button data-go="add" class="tabadd" aria-label="Новая смета"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button><button data-go="me" aria-label="Профиль"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Профиль</button><button data-go="settings" aria-label="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Настройки</button></div></nav>
 <div id="dock" hidden><div><span class="info"><small id="dockLabel"></small><b id="dockSum"></b></span><button id="dockBtn" class="main"></button></div></div>
 <div id="pdfsheet" hidden><div class="shade"></div><div class="sheet"><strong>Сделать PDF</strong>
   <button id="pdfPhone" class="main">Для телефона<small>крупный текст, удобно читать с экрана</small></button>
@@ -352,7 +425,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 const Shell=(()=>{
   const $=id=>document.getElementById(id);let back=null,tt,cur='list';const go={};
-  const TAB={est:'list',room:'list',visits:'me',backup:'settings',about:'settings'};
+  const TAB={est:'list',room:'list',visits:'me',backup:'settings',about:'settings',templates:'settings'};
   $('navbtn').onclick=()=>back&&back();
   document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{const f=go[b.dataset.go];f&&f()});
   addEventListener('focusin',e=>document.body.classList.toggle('typing',e.target.matches('input:not([type=checkbox]),textarea')));
@@ -372,14 +445,14 @@ const Shell=(()=>{
 </script>
 <script>
 const $=id=>document.getElementById(id);
-const FIELDS=['num','date','kind','client','address','owner','master','max','site','phone','email','discount','advance','note','notes','title'];
+const FIELDS=['num','date','kind','client','address','owner','master','max','site','phone','email','discount','advance','note','notes','title','cphone'];
 const CURS={RUB:{s:'₽',n:'российский рубль',f:['рубль','рубля','рублей'],k:'коп.'},KZT:{s:'₸',n:'тенге',f:['тенге','тенге','тенге'],k:'тиын'},UZS:{s:'сум',n:'узбекский сум',f:['сум','сум','сум'],k:'тийин'},TJS:{s:'сом.',n:'сомони',f:['сомони','сомони','сомони'],k:'дирам'},BYN:{s:'Br',n:'белорусский рубль',f:['рубль','рубля','рублей'],k:'коп.'},USD:{s:'$',n:'доллар США',f:['доллар','доллара','долларов'],k:'ц.'},EUR:{s:'€',n:'евро',f:['евро','евро','евро'],k:'ц.'}};
 let SET={cur:'RUB',city:'',units:'ru',theme:'auto'};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('smeta-set')||'{}'))}catch{}
 if(!CURS[SET.cur])SET.cur='RUB';
 const CUR=()=>CURS[SET.cur];const CS=()=>CUR().s;
 const UL=u=>SET.units==='m2'?({'м.кв.':'м²','м.п.':'пог. м'}[u]||u):u;
-const APP_VERSION='2.2',APP_DATE='10 декабря 2026';
+const APP_VERSION='2.5.3',APP_DATE='10 декабря 2026';
 function applyTheme(){if(SET.theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=SET.theme}
 function saveSet(){try{localStorage.setItem('smeta-set',JSON.stringify(SET))}catch{}applyTheme()}
 function applyCur(){document.querySelectorAll('[data-cs]').forEach(l=>{l.firstChild.textContent=l.dataset.cs+', '+CS()})}
@@ -474,8 +547,8 @@ const R={screen:'list',room:-1};
 const plural=(n,f)=>n%10===1&&n%100!==11?f[0]:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?f[1]:f[2];
 const estTitle=e=>e.title||e.client||e.address||'Смета';
 const segIdx=i0=>{const r=[];for(let i=i0+1;i<cur.rows.length&&!cur.rows[i].sec;i++)r.push(i);return r};
-const TITLES={visits:'Выезды',list:'Сметы',prices:'Расценки',me:'Профиль',backup:'Резервная копия',settings:'Настройки',about:'О приложении'};
-const SUBOF={visits:'me',backup:'settings',about:'settings'};
+const TITLES={visits:'Выезды',list:'Сметы',prices:'Расценки',me:'Профиль',backup:'Экспорт и импорт',templates:'Шаблоны комнат',settings:'Настройки',about:'О приложении'};
+const SUBOF={visits:'me',backup:'settings',about:'settings',templates:'settings'};
 const roomTotal=i0=>segIdx(i0).reduce((a,i)=>a+line(cur.rows[i]),0);
 function go(screen,room){
   if(screen==='room')R.room=room;
@@ -484,11 +557,12 @@ function go(screen,room){
   document.querySelectorAll('#smetaView>[data-screen]').forEach(n=>n.hidden=n.dataset.screen!==screen);
   Shell.mark(screen);
   window.scrollTo(0,0);
-  if(screen==='room'){$('roomname').value=R.room>=0?cur.rows[R.room].name:'';$('roomhead').hidden=R.room<0;$('roomdel').hidden=R.room<0;$('roomdel').textContent='Удалить помещение';loadDims();drawRows()}
+  if(screen==='room'){$('roomname').value=R.room>=0?cur.rows[R.room].name:'';$('roomhead').hidden=R.room<0;$('roomdel').hidden=R.room<0;$('tplsave').hidden=R.room<0;$('roomdel').textContent='Удалить помещение';loadDims();drawRows()}
   if(screen==='prices')drawPrices();
   if(screen==='visits')drawVisitList();
   if(screen==='me')drawProfile();
   if(screen==='about')drawAbout();
+  if(screen==='templates')drawTemplates();
   if(screen==='est')drawRooms();
   refreshBar();drawDock();
 }
@@ -540,6 +614,7 @@ function push(e,ok){
 }
 function el(tag,props,...kids){const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n}
 function drawRooms(){
+  if(typeof drawTplChips==='function')drawTplChips();
   const ids=[];if(cur.rows.length&&!cur.rows[0].sec)ids.push(-1);cur.rows.forEach((r,i)=>{if(r.sec)ids.push(i)});
   $('rooms').replaceChildren(...(ids.length?ids.map(i=>{
     const w=segIdx(i).filter(k=>cur.rows[k].name||cur.rows[k].qty||cur.rows[k].price).length;
@@ -573,17 +648,17 @@ function drawRows(){
       keep.hidden=!short(r.name).trim()||Number.isNaN(v)||(!!p&&(!r.price||(calc(p.price)===v&&p.unit===r.unit)));
       keep.textContent=p?'Обновить в расценках':'Запомнить в расценках'};
     const field=(label,key,props)=>{const inp=el(key==='name'?'textarea':'input',{id:key+i,value:r[key],...props});
-      inp.oninput=()=>{r[key]=inp.value;if(key!=='name')inp.classList.toggle('bad',Number.isNaN(calc(inp.value)));upd();drawTotals();save()};
+      inp.oninput=()=>{if(key==='qty')delete r.auto;r[key]=inp.value;if(key==='name')fitTa(inp);if(key!=='name')inp.classList.toggle('bad',Number.isNaN(calc(inp.value)));upd();drawTotals();save()};
       if(key!=='name')inp.classList.toggle('bad',Number.isNaN(calc(r[key])));
       return el('label',{},label,inp)};
     const unit=el('select',{id:'unit'+i},...UNITS.map(u=>el('option',{value:u,textContent:UL(u)})));
     unit.value=r.unit;unit.onchange=()=>{r.unit=unit.value;upd();save()};
     const nums=el('div',{className:'nums'},field('Кол-во','qty',{}),el('label',{},'Ед.',unit),field('Цена, '+CS(),'price',{inputMode:'decimal'}));
-    const name=field(num+'. Работа','name',{rows:2,placeholder:'Название работы',autocomplete:'off'});
+    const name=field(num+'. Работа','name',{rows:1,placeholder:'Название работы',autocomplete:'off'});
     box.append(name,nums,el('div',{className:'sum'},remover(r,i),out),keep);
     upd();return box;
   });
-  $('rows').replaceChildren(...nodes);
+  $('rows').replaceChildren(...nodes);fitAll('#rows textarea');
   $('roomempty').hidden=nodes.length>0;$('qtyhint').hidden=!nodes.length;
 }
 // ===== статусы, фильтр, расходы, выезды, фото =====
@@ -603,11 +678,23 @@ function drawList(){
   $('estfilter').replaceChildren(...['',...STAT].map(s=>{const b=el('button',{textContent:s||'Все',onclick:()=>{F.st=s;drawList()}});b.setAttribute('aria-pressed',s===F.st);return b}));
   $('estlist').replaceChildren(...(items.length?items.map(e=>{
     const t=totals(e).find(r=>r[0]==='Итого'),st=e.status||'Черновик',d=daysSince(e.sent),late=st==='Отправлена'&&d>=3;
-    return el('button',{className:'card-btn'+(e.id===cur.id?' cur':''),onclick:()=>{flush();show(e);go('est')}},
+    const card=el('button',{className:'card-btn st'+STAT.indexOf(st)+(late?' stlate':'')+(e.id===cur.id?' cur':''),onclick:()=>{if(card.parentNode.classList.contains('open')){card.parentNode.classList.remove('open');card.style.transform='';return}flush();show(e);go('est')}},
       el('span',{className:'cb-text'},el('b',{textContent:e.title||e.client||e.address||'Без имени'}),
         el('small',{textContent:[e.title&&(e.client||e.address),e.num&&'№'+e.num,ruDate(e.date),e.kind].filter(Boolean).join(' · ')}),
         el('span',{className:'badge b'+STAT.indexOf(st)+(late?' late':''),textContent:late?'Без ответа '+d+' дн.':st})),
-      el('span',{className:'cb-end'},el('b',{textContent:money(t?t[1]:0)}),chev()))}):[el('p',{className:'hint',textContent:all.length?'Ничего не найдено.':'Смет пока нет. Нажмите «+ Новая смета».'})]));
+      el('span',{className:'cb-end'},el('b',{textContent:money(t?t[1]:0)}),chev()));
+    const acts=el('div',{className:'swacts'},
+      el('button',{className:'swcopy',textContent:'Копия',onclick:()=>{flush();show(e);$('copy').onclick()}}),
+      el('button',{className:'swdel',textContent:'Удалить',onclick:()=>{flush();show(e);$('remove').onclick()}}));
+    const wrap=el('div',{className:'swipe'},acts,card);let x0=null,y0=0,dx=0,mv=false;
+    card.addEventListener('touchstart',ev=>{x0=ev.touches[0].clientX;y0=ev.touches[0].clientY;dx=0;mv=false;card.style.transition='none'},{passive:true});
+    card.addEventListener('touchmove',ev=>{if(x0===null)return;const ddx=ev.touches[0].clientX-x0,ddy=ev.touches[0].clientY-y0;
+      if(!mv&&Math.abs(ddy)>Math.abs(ddx)){x0=null;return}if(Math.abs(ddx)>6)mv=true;
+      dx=Math.max(-160,Math.min(0,ddx+(wrap.classList.contains('open')?-160:0)));card.style.transform='translateX('+dx+'px)'},{passive:true});
+    card.addEventListener('touchend',()=>{if(x0===null)return;x0=null;card.style.transition='';const o=dx<-70;wrap.classList.toggle('open',o);card.style.transform=o?'translateX(-160px)':'';
+      if(mv){card.dataset.sw='1';setTimeout(()=>delete card.dataset.sw,350)}});
+    card.addEventListener('click',ev=>{if(card.dataset.sw){ev.stopImmediatePropagation();ev.preventDefault()}},true);
+    return wrap}):[el('p',{className:'hint',textContent:all.length?'Ничего не найдено.':'Смет пока нет. Нажмите «+ Новая смета».'})]));
   $('infosum').replaceChildren(el('b',{textContent:'Заказчик и объект'}),el('small',{textContent:[cur.client,cur.address,cur.num&&'№'+cur.num,ruDate(cur.date),cur.kind].filter(Boolean).join(' · ')||'Не заполнено'}));
 }
 $('pdfPhone').onclick=()=>{$('pdfsheet').hidden=true;estPdf('phone')};
@@ -638,7 +725,8 @@ function drawVisits(){
   $('visits').replaceChildren(...cur.visits.map((v,i)=>{
     const d=el('input',{type:'date',value:v.date}),t=el('input',{type:'time',value:v.time||''}),x=el('input',{value:v.text||'',placeholder:'Замер, привезти плитку…'});
     d.oninput=()=>{v.date=d.value;save()};t.oninput=()=>{v.time=t.value;save()};x.oninput=()=>{v.text=x.value;save()};
-    return el('div',{className:'stack visit'},el('div',{className:'row'},el('label',{},'Дата',d),el('label',{},'Время',t)),el('label',{},'Что делать',x),
+    const qd=(txt,off)=>el('button',{textContent:txt,onclick:()=>{const z=new Date(Date.now()+off*864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);v.date=z;d.value=z;save()}});
+    return el('div',{className:'stack visit'},el('div',{className:'chips'},qd('Сегодня',0),qd('Завтра',1)),el('div',{className:'row'},el('label',{},'Дата',d),el('label',{},'Время',t)),el('label',{},'Что делать',x),
       el('button',{className:'del',textContent:'Убрать выезд',onclick:()=>{cur.visits.splice(i,1);drawVisits();save();Shell.toast('Выезд убран',()=>{cur.visits.splice(i,0,v);drawVisits();save()})}}))}));
 }
 $('visitadd').onclick=()=>{cur.visits.push({date:today(),time:'',text:''});drawVisits();save()};
@@ -721,7 +809,7 @@ function addToRoom(row){
   const keep=+$('target').value;
   // пустая строка больше не нужна
   cur.rows=cur.rows.filter((r,i)=>i<=keep||r.sec||r.name||r.qty||r.price);
-  insert(row);drawRows();drawTotals();save();drawTargets(keep);
+  insert(row);drawRows();drawTotals();save();drawTargets(keep);if(keep===R.room)autoFill();
 }
 function drawPicker(){
   const q=$('search').value.trim().toLowerCase();
@@ -758,6 +846,31 @@ $('roomchips').replaceChildren(...['Санузел','Ванная','Туалет
   const name=n==='Другое'?'':n, same=cur.rows.filter(r=>r.sec&&r.name.replace(/ \d+$/,'')===name).length;
   cur.rows.push({sec:true,name:name&&same?name+' '+(same+1):name});const k=cur.rows.length-1;save();
   go('room',k);if(name)openPicker(k);else $('roomname').focus()}})));
+let TPL=[];try{TPL=JSON.parse(localStorage.getItem('smeta-tpl')||'[]')}catch{}
+const saveTpl=()=>{try{localStorage.setItem('smeta-tpl',JSON.stringify(TPL))}catch{}};
+function drawTplChips(){
+  $('tplwrap').hidden=!TPL.length;
+  $('tplchips').replaceChildren(...TPL.map(t=>el('button',{textContent:'+ '+t.name,onclick:()=>{
+    const base=t.name.replace(/ \d+$/,''),same=cur.rows.filter(r=>r.sec&&r.name.replace(/ \d+$/,'')===base).length;
+    cur.rows.push({sec:true,name:same?base+' '+(same+1):base});const k=cur.rows.length-1;
+    t.rows.forEach(r=>cur.rows.push({name:r.name,unit:r.unit,qty:r.qty||'',price:r.price}));
+    save();go('room',k);Shell.toast('Из шаблона. Введи размеры')}})));
+}
+$('tplsave').onclick=()=>{
+  const sec=cur.rows[R.room];if(!sec)return;const name=(sec.name||'').trim();
+  if(!name){Shell.toast('Сначала назови помещение');return}
+  const rows=segIdx(R.room).map(i=>cur.rows[i]).filter(r=>r.name).map(r=>({name:r.name,unit:r.unit,price:r.price,qty:r.auto?'':r.qty}));
+  if(!rows.length){Shell.toast('В комнате пока нет работ');return}
+  const i=TPL.findIndex(t=>t.name.toLowerCase()===name.toLowerCase());
+  if(i>=0){TPL[i].rows=rows;Shell.toast('Шаблон «'+name+'» обновлён')}else{TPL.push({id:uid(),name,rows});Shell.toast('Шаблон «'+name+'» сохранён')}
+  saveTpl();drawTplChips()};
+function drawTemplates(){
+  $('tpllist').replaceChildren(...(TPL.length?TPL.map(t=>{
+    const nm=el('input',{value:t.name});nm.oninput=()=>{t.name=nm.value;saveTpl();drawTplChips()};
+    const del=el('button',{className:'del',textContent:'Удалить',onclick:()=>{const i=TPL.indexOf(t);TPL.splice(i,1);saveTpl();drawTemplates();drawTplChips();Shell.toast('Шаблон удалён',()=>{TPL.splice(i,0,t);saveTpl();drawTemplates();drawTplChips()})}});
+    return el('div',{className:'box'},el('label',{},'Название',nm),el('p',{className:'hint',textContent:t.rows.length+' '+plural(t.rows.length,['работа','работы','работ'])+': '+t.rows.slice(0,3).map(r=>r.name.replace(/^[^.]*\.\s*/,'')).join(', ')+(t.rows.length>3?'…':'')}),el('div',{},del))
+  }):[el('p',{className:'hint',textContent:'Шаблонов пока нет. Открой комнату со всеми работами и нажми «Сохранить комнату как шаблон».'})]))}
+drawTplChips();
 $('roomname').oninput=()=>{cur.rows[R.room].name=$('roomname').value;refreshBar();save()};
 $('roomdel').onclick=()=>{
   const k=R.room,block=cur.rows.splice(k,1+segIdx(k).length);drawTotals();save();go('est');
@@ -773,12 +886,18 @@ function drawDims(){
     el('div',{className:'sum'},el('span',{textContent:'Стены без проёмов'}),el('b',{textContent:r2(a.walls)+' м²'})),
     el('div',{className:'sum'},el('span',{textContent:'Периметр'}),el('b',{textContent:r2(a.perim)+' м.п.'})));
 }
-['dl','dw','dh','dop'].forEach(id=>$(id).oninput=()=>{const sec=cur.rows[R.room];if(sec&&R.room>=0){sec.dims={l:$('dl').value,w:$('dw').value,h:$('dh').value,op:$('dop').value};save()}
-  $(id).classList.toggle('bad',Number.isNaN(calc($(id).value)));drawDims()});
-function loadDims(){const d=(R.room>=0&&cur.rows[R.room].dims)||{};$('dl').value=d.l||'';$('dw').value=d.w||'';$('dh').value=d.h||'';$('dop').value=d.op||'';$('dimbox').hidden=R.room<0;$('dimbox').open=false;drawDims()}
-$('dimfill').onclick=()=>{const a=dimAreas();let n=0;
-  segIdx(R.room).forEach(i=>{const r=cur.rows[i];if(r.qty||r.unit!=='м.кв.')return;const c=catOf(r.name),v=c==='Пол'||c==='Потолок'?a.floor:c==='Стены'?a.walls:0;if(v>0){r.qty=r2(v);n++}});
-  drawRows();drawTotals();save();Shell.toast(n?'Подставлено в строк: '+n:'Нет пустых строк, куда подставить')};
+['dl','dw','dh','dop'].forEach(id=>$(id).oninput=()=>{const sec=cur.rows[R.room];if(sec&&R.room>=0){sec.dims={l:$('dl').value,w:$('dw').value,h:$('dh').value,op:$('dop').value};$('dimhint').hidden=true;save()}
+  $(id).classList.toggle('bad',Number.isNaN(calc($(id).value)));drawDims();autoFill()});
+function loadDims(){const d=(R.room>=0&&cur.rows[R.room].dims)||{};$('dl').value=d.l||'';$('dw').value=d.w||'';$('dh').value=d.h||'';$('dop').value=d.op||'';$('dimbox').hidden=R.room<0;$('dimbox').open=!(d.l||d.w);$('dimhint').hidden=!!(d.l||d.w);drawDims();autoFill()}
+function autoFill(){
+  if(R.room<0||!cur.rows[R.room]||!cur.rows[R.room].dims)return 0;
+  const a=dimAreas();let n=0,ch=false;
+  segIdx(R.room).forEach(i=>{const r=cur.rows[i];if(r.unit!=='м.кв.'||(r.qty&&!r.auto))return;
+    const c=catOf(r.name),v=c==='Пол'||c==='Потолок'?a.floor:c==='Стены'?a.walls:0;
+    if(v>0){const q=r2(v);if(r.qty!==q){r.qty=q;ch=true}r.auto=1;n++}else if(r.auto){r.qty='';delete r.auto;ch=true}});
+  if(ch){drawRows();drawTotals();drawDock();save()}return n}
+$('dimfill').onclick=()=>{segIdx(R.room).forEach(i=>{const r=cur.rows[i];if(r.auto)delete r.auto});const n=autoFill();Shell.toast(n?'Подставлено в строк: '+n:'Нет подходящих строк с единицей м.кв.')};
+$('roomaddbtn').onclick=()=>openPicker(R.room);
 $('target').onchange=drawPicker;
 const closePicker=()=>{$('picker').hidden=true;document.body.style.overflow=''};
 $('done').onclick=closePicker;
@@ -853,18 +972,15 @@ function pages(){
   page();y-=6;
   if(cur.owner)para(cur.owner,56,INK,true,2);
   if(cur.master){x.letterSpacing=cur.owner?'3px':'0px';para(cur.owner?cur.master.toUpperCase():cur.master,cur.owner?23:50,cur.owner?MUTE:INK,true,0);x.letterSpacing='0px'}
-  y+=8;rect(MID-44,y,88,5,BLUE,3);y+=34;contacts();y+=76;
+  y+=8;rect(MID-44,y,88,5,BLUE,3);y+=34;contacts();
+  {const info=[['ЗАКАЗЧИК',(cur.client||cur.title||'')],['ОБЪЕКТ',cur.address]].filter(a=>a[1]);
+    if(info.length){y+=26;const gap=16,w=(CW-gap*(info.length-1))/info.length;font(23,true);
+      const lines=info.map(a=>wrap(a[1],w-56)),h=77+(Math.max(...lines.map(l=>l.length))-1)*28;
+      info.forEach(([k],i)=>{const px=M+(w+gap)*i;rect(px,y,w,h,TINT,Math.min(h/2,40));font(15,true);text(k,px+w/2,y+27,MUTE,'center');font(23,true);lines[i].forEach((t,j)=>text(t,px+w/2,y+57+j*28,INK,'center'))});
+      y+=h+50}else y+=76}
   para(cur.kind.toUpperCase()+' СМЕТА',44,BLUE,true);
-  para('Приложение №1 к договору №'+(cur.num||'___')+' от '+ruDate(cur.date),21,INK);
+  para('Приложение №1 к договору №'+(cur.num||'___')+' от '+ruDate(cur.date)+(SET.city?', г. '+SET.city:''),21,INK);
   para('на выполнение ремонтно-строительных работ на объекте',19,MUTE,false,12);
-  const info=[['ЗАКАЗЧИК',cur.client],['ОБЪЕКТ',cur.address]].filter(a=>a[1]);
-  if(info.length){
-    const gap=20,w=(CW-gap*(info.length-1))/info.length;font(24,true);
-    const lines=info.map(a=>wrap(a[1],w-40)),h=48+Math.max(...lines.map(l=>l.length))*30;
-    info.forEach(([k],i)=>{const px=M+(w+gap)*i;x.strokeStyle=LINE;x.lineWidth=2;x.strokeRect(px,y,w,h);
-      font(17,true);text(k,px+w/2,y+26,MUTE,'center');font(24,true);lines[i].forEach((s,j)=>text(s,px+w/2,y+56+j*30,INK,'center'))});
-    y+=h+16;
-  }
   y+=8;
 
   // конец сметы держим одним блоком
@@ -953,12 +1069,13 @@ function pagesMobile(){
   if(cur.owner)para(cur.owner,66,INK,true,0);
   if(cur.master){x.letterSpacing=cur.owner?'3px':'0px';para(cur.owner?cur.master.toUpperCase():cur.master,cur.owner?28:60,cur.owner?MUTE:INK,true,0);x.letterSpacing='0px'}
   y+=10;rect(MID-50,y,100,6,BLUE,3);y+=40;contacts();y+=30;
+  [['ЗАКАЗЧИК',(cur.client||cur.title||'')],['ОБЪЕКТ',cur.address]].filter(a=>a[1]).forEach(([k,v])=>{
+    font(36,true);const ls=wrap(v,CW-90),h=118+(ls.length-1)*46;need(h+16);
+    rect(M,y,CW,h,TINT,Math.min(h/2,59));font(22,true);text(k,MID,y+38,MUTE,'center');font(36,true);ls.forEach((t,j)=>text(t,MID,y+86+j*46,INK,'center'));y+=h+16});
+  y+=30;
   para(cur.kind.toUpperCase()+' СМЕТА',52,BLUE,true,6);
-  para('Приложение №1 к договору №'+(cur.num||'___')+' от '+ruDate(cur.date),30,INK);
+  para('Приложение №1 к договору №'+(cur.num||'___')+' от '+ruDate(cur.date)+(SET.city?', г. '+SET.city:''),30,INK);
   para('на выполнение ремонтно-строительных работ на объекте',26,MUTE,false,18);
-  [['ЗАКАЗЧИК',cur.client],['ОБЪЕКТ',cur.address]].filter(a=>a[1]).forEach(([k,v])=>{
-    font(38,true);const ls=wrap(v,CW-60),h=76+ls.length*48;need(h+16);
-    x.strokeStyle=LINE;x.lineWidth=3;x.strokeRect(M,y,CW,h);font(24,true);text(k,MID,y+40,MUTE,'center');font(38,true);ls.forEach((s,j)=>text(s,MID,y+86+j*48,INK,'center'));y+=h+16});
   y+=14;
   const rows=filled();let last='',n=0,odd=false;
   rows.forEach((r,i)=>{
@@ -1021,7 +1138,7 @@ const estPdf=async(kind)=>{
 };
 $('text').onclick=async()=>{
   if(invalid()){$('msg').textContent=BAD;return}
-  const s=[cur.kind+' смета от '+ruDate(cur.date),cur.client&&'Заказчик: '+cur.client,cur.address&&'Объект: '+cur.address,'',
+  const s=[cur.kind+' смета от '+ruDate(cur.date)+(SET.city?', г. '+SET.city:''),cur.client&&'Заказчик: '+cur.client,cur.address&&'Объект: '+cur.address,'',
     ...filled().flatMap((r,i,rows)=>[r.sec?r.name.toUpperCase():r.name+': '+fmtQ(qty(r))+' '+UL(r.unit)+' × '+money(Math.round((calc(r.price)||0)*100))+' = '+money(line(r)),!r.sec&&roomName(rows,i)&&isEnd(rows,i)&&'Итого по помещению «'+roomName(rows,i)+'»: '+money(roomSum(rows,i))]),'',
     ...totals(cur).map(([k,v])=>k+': '+money(v)),cur.note,[cur.master,cur.phone].filter(Boolean).join(', ')].filter(v=>typeof v==='string').join('\n');
   try{await navigator.clipboard.writeText(s);$('msg').textContent='Скопировано. Вставьте в мессенджер.'}
@@ -1048,26 +1165,28 @@ function pushPrices(){
   chain=chain.then(()=>col.doc('_prices').set(data)).then(()=>$('status').textContent='Сохранено',()=>$('status').textContent='Не удалось сохранить расценки в облаке');
 }
 function savePrices(){prices.t=Date.now();clearTimeout(priceTimer);$('status').textContent='Сохраняю…';priceTimer=setTimeout(pushPrices,700)}
+const fitTa=t=>{t.style.height='auto';if(t.scrollHeight>0)t.style.height=Math.min(t.scrollHeight+2,110)+'px'};
+const fitAll=q=>requestAnimationFrame(()=>document.querySelectorAll(q).forEach(fitTa));
 function drawPrices(){
   $('pricecats').replaceChildren(...CATS.map(c=>{const b=el('button',{textContent:c,onclick:()=>{priceCat=c;drawPrices()}});b.setAttribute('aria-pressed',c===priceCat);return b}));
   $('pricelist').replaceChildren(...prices.items.filter(p=>p.cat===priceCat).map(p=>{
-    const name=el('textarea',{rows:2,value:p.name,placeholder:'Название работы'});name.oninput=()=>{p.name=name.value;savePrices()};
+    const name=el('textarea',{rows:1,value:p.name,placeholder:'Название работы'});name.oninput=()=>{p.name=name.value;fitTa(name);savePrices()};
     const unit=el('select',{},...[...new Set([...UNITS,p.unit])].map(u=>el('option',{value:u,textContent:UL(u)})));unit.value=p.unit;unit.onchange=()=>{p.unit=unit.value;savePrices()};
     const price=el('input',{value:p.price,inputMode:'decimal'});price.oninput=()=>{p.price=price.value;price.classList.toggle('bad',Number.isNaN(calc(p.price)));savePrices()};
     const del=el('button',{className:'del',textContent:'Удалить',onclick:()=>{if(del.textContent==='Удалить'){del.textContent='Точно удалить?';return}prices.items.splice(prices.items.indexOf(p),1);savePrices();drawPrices()}});
     return el('div',{className:'price'},el('label',{},'Работа',name),el('div',{className:'row'},el('label',{},'Ед.',unit),el('label',{},'Цена, '+CS(),price)),el('div',{},del));
-  }));
+  }));fitAll('#pricelist textarea');
 }
 $('priceadd').onclick=()=>{const p={cat:priceCat,name:'',unit:'м.кв.',price:''};prices.items.push(p);savePrices();drawPrices();$('pricelist').lastChild.querySelector('textarea').focus()};
 
 // ===== Резервная копия в Excel =====
 const SHEETS={
   prices:['Расценки',['Раздел','Название','Ед.','Цена']],
-  est:['Сметы',['Код','Договор №','Дата','Вид','Заказчик','Адрес','Скидка %','Аванс','Название','Телефон','Почта','Сайт','Ссылка MAX','Текст под сметой','Имя','Статус','Отправлена','Заметки по объекту','Выезды (JSON)','Расходы (JSON)','Название сметы']],
+  est:['Сметы',['Код','Договор №','Дата','Вид','Заказчик','Адрес','Скидка %','Аванс','Название','Телефон','Почта','Сайт','Ссылка MAX','Текст под сметой','Имя','Статус','Отправлена','Заметки по объекту','Выезды (JSON)','Расходы (JSON)','Название сметы','Телефон заказчика']],
   rows:['Строки',['Код сметы','Тип','Название','Ед.','Кол-во','Цена']]
 };
-const EKEYS=['id','num','date','kind','client','address','discount','advance','master','phone','email','site','max','note','owner','status','sent','notes','visitsJ','expJ','title'];
-const OPT=['Название сметы','Имя','Статус','Отправлена','Заметки по объекту','Выезды (JSON)','Расходы (JSON)'];
+const EKEYS=['id','num','date','kind','client','address','discount','advance','master','phone','email','site','max','note','owner','status','sent','notes','visitsJ','expJ','title','cphone'];
+const OPT=['Телефон заказчика','Название сметы','Имя','Статус','Отправлена','Заметки по объекту','Выезды (JSON)','Расходы (JSON)'];
 const NUMERIC=v=>{const s=String(v??'').trim();return /^-?(0|[1-9]\d{0,11})([.,]\d+)?$/.test(s)?+s.replace(',','.'):s};
 function sheetData(){
   return[
