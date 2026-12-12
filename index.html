@@ -24,8 +24,8 @@ window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{
 <style>
 /* единый вид: карточки, крупные цели нажатия, тональные кнопки */
 :root{--bg:#f2f2f7;--card:#fff;--fg:#141418;--mute:#6c6c75;--line:#e3e3e8;--acc:#0b63e5;--on:#fff;--soft:#e5efff;--field:#f2f2f7;--bad:#d1302b;--shadow:0 1px 2px rgba(0,0,0,.05);--tab:rgba(255,255,255,.86)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0f;--card:#1c1c1e;--fg:#f2f2f5;--mute:#9a9aa5;--line:#2c2c30;--acc:#4da3ff;--on:#06121f;--soft:#14263d;--field:#2c2c2e;--bad:#ff7a70;--shadow:none;--tab:rgba(28,28,30,.86);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0b0b0f;--card:#1c1c1e;--fg:#f2f2f5;--mute:#9a9aa5;--line:#2c2c30;--acc:#4da3ff;--on:#06121f;--soft:#14263d;--field:#2c2c2e;--bad:#ff7a70;--shadow:none;--tab:rgba(28,28,30,.86);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0f;--card:#1c1c1e;--fg:#f2f2f5;--mute:#9a9aa5;--line:#2c2c30;--acc:#6a9fe0;--on:#06121f;--soft:#1a2639;--field:#2c2c2e;--bad:#ff7a70;--shadow:none;--tab:rgba(28,28,30,.86);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0b0f;--card:#1c1c1e;--fg:#f2f2f5;--mute:#9a9aa5;--line:#2c2c30;--acc:#6a9fe0;--on:#06121f;--soft:#1a2639;--field:#2c2c2e;--bad:#ff7a70;--shadow:none;--tab:rgba(28,28,30,.86);color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{touch-action:pan-x pan-y;overflow-x:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
@@ -61,7 +61,7 @@ body.sub #barTitle{font-size:18px}
 .srow:last-child{border-bottom:0}
 .srow select,.srow input{width:55%;background:transparent;text-align:right;color:var(--acc);padding:8px 4px;border-radius:8px}
 .group{background:var(--card);border-radius:14px;border:1px solid var(--line);overflow:hidden}
-.pcard{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.pcard{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
 .pcard .ava{width:56px;height:56px;border-radius:50%;background:var(--acc);color:var(--on);display:grid;place-items:center;font-size:24px;font-weight:700;flex:none}
 .pcard b{font-size:19px;display:block}.pcard small{color:var(--mute);font-size:14px}
 .about{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0}
@@ -282,7 +282,7 @@ details[open] .dimhint{display:none}
 .sw-box .swdel{border-radius:0 20px 20px 0!important}
 /* v2.7 */
 .sumstrip{display:flex;gap:8px}
-.tile{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;text-align:left}
+.tile{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px;text-align:left}
 .tile small{font-size:11.5px;color:var(--mute);font-weight:500}
 .tile b{font-size:14px;line-height:1.2;white-space:nowrap}
 .tile.on{background:var(--soft);border-color:var(--acc)}
@@ -297,6 +297,73 @@ body:not(.sub) #saved{display:none}
 #saved+#barAct{margin-left:0}
 .del,.cpy{position:relative}
 .del::after,.cpy::after{content:"";position:absolute;inset:-7px}
+
+/* v2.8: направленные переходы, крупные суммы, зоны нажатия */
+.screen:not([hidden]){animation:slide .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes slide{from{opacity:0;transform:translateX(var(--dx,0px)) translateY(var(--dy,8px))}}
+.cb-end b{font-size:18px;font-weight:800}
+#dock b{font-size:22px;font-weight:800}
+.tile b{font-weight:800}
+.chips button,.cpy,.del,#estfilter button,#pricecats button,.seg button{position:relative}
+.chips button::after,.cpy::after,.del::after,#estfilter button::after,#pricecats button::after,.seg button::after{content:"";position:absolute;inset:-6px -3px}
+.themes{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:0 -2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.themes::-webkit-scrollbar{display:none}
+.thead{display:flex;justify-content:space-between;align-items:baseline}
+.themes{scroll-padding:0 2px}
+.th{flex:0 0 calc((100% - 44px)/3);scroll-snap-align:start;background:transparent;padding:0;min-height:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--fg);font-size:12.5px;font-weight:600}
+.th svg{width:100%;height:auto;display:block;border-radius:12px;border:2px solid var(--line);background:#fff}
+.th[aria-pressed=true] svg{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.th[aria-pressed=true]{color:var(--acc)}
+.swatches{display:flex;gap:10px;padding:8px 0;flex-wrap:wrap;justify-content:flex-end}
+.swatches button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:3px solid transparent;background-clip:padding-box;outline:0}
+.swatches button[aria-pressed=true]{box-shadow:0 0 0 2px var(--fg)}
+.logoRow{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:6px 0}
+.logoRow img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
+
+.srow.stack-row{display:flex;flex-direction:column!important;align-items:stretch;gap:6px}
+.srow.stack-row textarea{width:100%!important;text-align:left;resize:none;min-height:70px}
+
+#themesheet{position:fixed;inset:0;z-index:35;display:flex;align-items:flex-end;justify-content:center}
+#themesheet .shade{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:fade .15s}
+#themesheet .sheet{position:relative;width:min(640px,100%);background:var(--card);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;animation:rise .2s ease-out}
+#themesheet strong{font-size:20px;margin:2px 4px 0}
+#themesheet .themes{padding:6px 2px 8px;margin:0}
+.th{flex:0 0 calc((100% - 20px)/3)}
+
+/* v2.12: кол-во, ед., цена одним блоком */
+.work .nums{gap:0;background:var(--field);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;padding-top:7px}
+.work .nums label{padding:0;gap:0}
+.work .nums label>:first-child:not(input):not(select){padding:0 12px 1px}
+.work .nums input,.work .nums select{border:0!important;background:transparent!important;border-radius:0;height:36px;padding:0 12px}
+.work .nums label+label{border-left:1px solid var(--line)}
+.work .nums:focus-within{border-color:var(--acc);background:var(--card)}
+.work .nums .bad{color:var(--bad)}
+.work .nums select{text-align:left;text-align-last:left}
+/* пустая комната */
+#roomtplwrap{display:flex;flex-direction:column;gap:6px;width:100%}
+#roomtplwrap small{color:var(--mute);font-size:13px}
+/* отметка «готово» */
+.okmark{position:fixed;left:50%;top:42%;width:92px;height:92px;margin:-46px 0 0 -46px;z-index:60;border-radius:50%;background:var(--acc);display:grid;place-items:center;pointer-events:none;animation:okpop 1.1s ease both}
+.okmark svg{width:48px;height:48px;fill:none;stroke:var(--on);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:okdraw .45s .15s ease forwards}
+@keyframes okpop{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.05)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1)}}
+@keyframes okdraw{to{stroke-dashoffset:0}}
+
+/* v2.12.1: симметрия в карточке работы */
+.work{gap:12px;padding:14px}
+.work>label:first-child{gap:6px}
+.work label>span{padding:0 14px}
+.work textarea{font-size:18px;font-weight:500;line-height:1.3;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--field)}
+.work .nums{grid-template-columns:repeat(3,1fr);padding:9px 0 0;border-radius:14px}
+.work .nums label{gap:2px}
+.work .nums label>span{font-size:12px}
+.work .nums input,.work .nums select{height:38px;padding:0 14px;font-size:18px;font-weight:500;text-align:left}
+.work .nums select{-webkit-appearance:none;appearance:none;padding-right:30px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a94' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center/18px!important}
+.work .sum{padding:0 2px}
+/* v2.12.2 */
+#roomname,#title,#client,#address{font-size:18px;font-weight:500;padding-top:12px;padding-bottom:12px}
+.work .nums{padding-top:7px}
+.work .nums label{gap:0}
+.work .nums input,.work .nums select{height:32px}
 </style>
 <header id="bar"><div><button id="navbtn" aria-label="Назад" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><strong id="barTitle">Сметы</strong><span id="saved">Сохранено</span><button id="barAct" aria-label="Настройки" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button></div></header>
 <main id="smetaView">
@@ -357,8 +424,9 @@ body:not(.sub) #saved{display:none}
   </details>
   <p class="hint" id="qtyhint">В поле «Кол-во» можно писать расчёт: 3,2*2,7-1,6. Свайп работы влево: копия и удаление.</p>
   <div id="rows" class="stack"></div>
-  <div class="emptybox" id="roomempty"><b>Работ пока нет</b><span>Добавь работы из расценок, размеры подставятся сами.</span><button class="main" id="roomaddbtn">+ Добавить работы</button></div>
+  <div class="emptybox" id="roomempty"><b>Работ пока нет</b><span>Добавь работы из расценок, размеры подставятся сами.</span><button class="main" id="roomaddbtn">+ Добавить работы</button><div id="roomtplwrap" hidden><small>или заполнить из шаблона</small><div class="chips" id="roomtpl"></div></div></div>
   <button id="tplsave">Сохранить комнату как шаблон</button>
+  <button id="roomcopy">Дублировать помещение</button>
   <button id="roomdel" class="del">Удалить помещение</button>
 </section>
 <section class="screen" id="prices" data-screen="prices" hidden>
@@ -384,10 +452,14 @@ body:not(.sub) #saved{display:none}
   <div class="group">
     <label class="srow">Валюта<select id="setCur"></select></label>
     <label class="srow">Город<input id="setCity" placeholder="Например, Новосибирск" autocomplete="off"></label>
-    <label class="srow">Единицы измерения<select id="setUnits"><option value="ru">м.кв. · м.п.</option><option value="m2">м² · пог. м</option></select></label>
+    <label class="srow">Единицы измерения<select id="setUnits"><option value="m2">м² · пм</option><option value="ru">м.кв. · м.п.</option></select></label>
     <label class="srow">Язык<select id="setLang"><option value="ru">Русский</option><option disabled>English — скоро</option><option disabled>Oʻzbekcha — скоро</option><option disabled>Тоҷикӣ — скоро</option></select></label>
+    <label class="srow stack-row">Текст внизу новых смет<textarea id="setFoot" rows="3" placeholder="Например: цены действительны 14 дней"></textarea></label>
+    <label class="srow">Значок в PDF<select id="setMark"><option value="none">Нет</option><option value="init">Инициалы</option><option value="logo">Свой логотип</option></select></label>
+    <div class="srow" id="logoRow" hidden>Логотип<span class="logoRow"><img id="logoImg" alt="" hidden><button id="logoPick">Выбрать</button><input type="file" id="logoFile" accept="image/*" hidden></span></div>
     <label class="srow">Оформление<select id="setTheme"><option value="auto">Как в системе</option><option value="light">Светлое</option><option value="dark">Тёмное</option></select></label>
   </div>
+  <button class="card-btn" id="themeOpen"><span class="cb-text"><b>Вид сметы</b><small id="themeName"></small></span><span>›</span></button>
   <button class="card-btn" data-open="templates"><span class="cb-text"><b>Шаблоны комнат</b><small>Готовые наборы работ для санузла, кухни…</small></span><span>›</span></button>
   <button class="card-btn" data-open="backup"><span class="cb-text"><b>Экспорт и импорт</b><small>Сохранить в Excel и загрузить обратно</small></span><span>›</span></button>
   <button class="card-btn" data-open="about"><span class="cb-text"><b>О приложении</b><small>Версия, что нового</small></span><span>›</span></button>
@@ -444,9 +516,12 @@ body:not(.sub) #saved{display:none}
 </main>
 <nav id="tabs" aria-label="Разделы"><div><button data-go="list" aria-label="Сметы"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>Сметы</button><button data-go="prices" aria-label="Расценки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8zM7.5 8.5h.01"/></svg>Расценки</button><button data-go="add" class="tabadd" aria-label="Новая смета"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button><button data-go="me" aria-label="Профиль"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Профиль</button><button data-go="settings" aria-label="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Настройки</button></div></nav>
 <div id="dock" hidden><div><span class="info"><small id="dockLabel"></small><b id="dockSum"></b></span><button id="dockBtn" class="main"></button></div></div>
-<div id="pdfsheet" hidden><div class="shade"></div><div class="sheet"><strong>Сделать PDF</strong>
+<div id="pdfsheet" hidden><div class="shade"></div><div class="sheet"><strong>Экспорт сметы</strong>
   <button id="pdfPhone" class="main">Для телефона<small>крупный текст, удобно читать с экрана</small></button>
-  <button id="pdfA4">Для печати (A4)<small>как раньше, страницы формата А4</small></button></div></div>
+  <button id="pdfA4">Для печати (A4)<small>PDF, страницы формата А4</small></button>
+  <button id="pdfJpg">Длинная картинка (JPG)<small>одно изображение, удобно отправить в мессенджер</small></button>
+  <button id="pdfXls">Таблица Excel (.xlsx)<small>с формулами, можно править в Excel</small></button></div></div>
+<div id="themesheet" hidden><div class="shade"></div><div class="sheet"><strong>Вид сметы</strong><small class="hint">Листай вбок, нажми на нужный</small><div class="themes" id="themes"></div><button class="main" id="themeDone">Готово</button></div></div>
 <div id="kbbar" hidden></div>
 <div id="toast" role="status"><span></span><button hidden>Отменить</button></div>
 <script>
@@ -469,7 +544,7 @@ const Shell=(()=>{
       $('dockLabel').textContent=c.label||'';$('dockSum').textContent=c.sum||'';$('dockBtn').textContent=c.btn;$('dockBtn').onclick=c.onclick;
       d.querySelector('.info').hidden=!c.label},
     toast(t,undo){if(typeof hap==='function')hap();const n=$('toast'),b=n.querySelector('button');n.firstElementChild.textContent=t;b.hidden=!undo;b.onclick=()=>{undo();n.classList.remove('on','act')};n.classList.toggle('act',!!undo);n.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>n.classList.remove('on','act'),undo?6500:3500)},
-    back(){if(!$('pdfsheet').hidden){$('pdfsheet').hidden=true;return true}const pv=document.querySelector('.pv');if(pv){pv.remove();return true}
+    back(){if(!$('themesheet').hidden){$('themesheet').hidden=true;return true}if(!$('pdfsheet').hidden){$('pdfsheet').hidden=true;return true}const pv=document.querySelector('.pv');if(pv){pv.remove();return true}
       if(!$('picker').hidden){closePicker();return true}if(back){back();return true}if(cur!=='list'){go.list();return true}return false}};
 })();
 </script>
@@ -477,12 +552,12 @@ const Shell=(()=>{
 const $=id=>document.getElementById(id);
 const FIELDS=['num','date','kind','client','address','owner','master','max','site','phone','email','discount','advance','note','notes','title','cphone'];
 const CURS={RUB:{s:'₽',n:'российский рубль',f:['рубль','рубля','рублей'],k:'коп.'},KZT:{s:'₸',n:'тенге',f:['тенге','тенге','тенге'],k:'тиын'},UZS:{s:'сум',n:'узбекский сум',f:['сум','сум','сум'],k:'тийин'},TJS:{s:'сом.',n:'сомони',f:['сомони','сомони','сомони'],k:'дирам'},BYN:{s:'Br',n:'белорусский рубль',f:['рубль','рубля','рублей'],k:'коп.'},USD:{s:'$',n:'доллар США',f:['доллар','доллара','долларов'],k:'ц.'},EUR:{s:'€',n:'евро',f:['евро','евро','евро'],k:'ц.'}};
-let SET={cur:'RUB',city:'',units:'ru',theme:'auto'};
+let SET={cur:'RUB',city:'',units:'m2',theme:'auto',pdfAcc:'#2f52e0',pdfStyle:'soft',mark:'none',logo:'',foot:''};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('smeta-set')||'{}'))}catch{}
 if(!CURS[SET.cur])SET.cur='RUB';
 const CUR=()=>CURS[SET.cur];const CS=()=>CUR().s;
-const UL=u=>SET.units==='m2'?({'м.кв.':'м²','м.п.':'пог. м'}[u]||u):u;
-const APP_VERSION='2.7.2',APP_DATE='10 декабря 2026';
+const UL=u=>SET.units==='m2'?({'м.кв.':'м²','м.п.':'пм'}[u]||u):u;
+const APP_VERSION='2.12.2',APP_DATE='12 декабря 2026';
 function applyTheme(){if(SET.theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=SET.theme;sendBars()}
 function sendBars(){try{const dark=SET.theme==='dark'||(SET.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(window.AndroidSave&&AndroidSave.setBars)AndroidSave.setBars(dark)}catch{}}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sendBars)}catch{}
@@ -490,7 +565,7 @@ function saveSet(){try{localStorage.setItem('smeta-set',JSON.stringify(SET))}cat
 function applyCur(){document.querySelectorAll('[data-cs]').forEach(l=>{l.firstChild.textContent=l.dataset.cs+', '+CS()})}
 function applyCity(){const a=$('address');if(a)a.placeholder=SET.city?SET.city+', улица, дом':'Адрес объекта'}
 applyTheme();
-const UNITS=['м.кв.','м.п.','шт.','компл','услуга'];
+const UNITS=['м.кв.','м.п.','шт.','изделие','чел/часы','компл','услуга'];
 const FOOT='Договор заключается по Предварительной смете, а окончательный расчет производится по Фактической смете и после подписания Акта приема выполненных работ обеими сторонами.';
 // расценки из образца сметы: название|единица (номер в UNITS)|цена
 const BASE=`Стены. Короба инсталляции|2|500
@@ -582,14 +657,17 @@ const segIdx=i0=>{const r=[];for(let i=i0+1;i<cur.rows.length&&!cur.rows[i].sec;
 const TITLES={visits:'Выезды',list:'Сметы',prices:'Расценки',me:'Профиль',backup:'Экспорт и импорт',templates:'Шаблоны комнат',settings:'Настройки',about:'О приложении'};
 const SUBOF={visits:'me',backup:'settings',about:'settings',templates:'settings'};
 const roomTotal=i0=>segIdx(i0).reduce((a,i)=>a+line(cur.rows[i]),0);
+const depthOf=s=>s==='room'?2:s==='est'?1:SUBOF[s]?depthOf(SUBOF[s])+1:0;
 function go(screen,room){
+  {const d=depthOf(screen)-depthOf(R.screen||'list'),st=document.documentElement.style;
+   if(d>0){st.setProperty('--dx','26px');st.setProperty('--dy','0px')}else if(d<0){st.setProperty('--dx','-26px');st.setProperty('--dy','0px')}else{st.setProperty('--dx','0px');st.setProperty('--dy','8px')}}
   if(screen==='room')R.room=room;
   R.screen=screen;
   Shell.only('smetaView');
   document.querySelectorAll('#smetaView>[data-screen]').forEach(n=>n.hidden=n.dataset.screen!==screen);
   Shell.mark(screen);
   window.scrollTo(0,0);
-  if(screen==='room'){$('roomname').value=R.room>=0?cur.rows[R.room].name:'';$('roomhead').hidden=R.room<0;$('roomdel').hidden=R.room<0;$('tplsave').hidden=R.room<0;$('roomdel').textContent='Удалить помещение';loadDims();drawRows()}
+  if(screen==='room'){$('roomname').value=R.room>=0?cur.rows[R.room].name:'';$('roomhead').hidden=R.room<0;$('roomdel').hidden=R.room<0;$('tplsave').hidden=R.room<0;$('roomcopy').hidden=R.room<0;$('roomdel').textContent='Удалить помещение';loadDims();drawRows()}
   if(screen==='prices')drawPrices();
   if(screen==='visits')drawVisitList();
   if(screen==='me')drawProfile();
@@ -624,11 +702,26 @@ function initSettings(){
   c.value=SET.cur;c.onchange=()=>{SET.cur=c.value;saveSet();applyCur();drawDock()};
   $('setCity').value=SET.city;$('setCity').oninput=()=>{SET.city=$('setCity').value.trim();saveSet();applyCity()};
   $('setUnits').value=SET.units;$('setUnits').onchange=()=>{SET.units=$('setUnits').value;saveSet();$('ownunit').replaceChildren(...UNITS.map(u=>el('option',{value:u,textContent:UL(u)})))};
+  {const box=$('themes'),paint=()=>box.replaceChildren(...THEMES.map(([c,st,n])=>{const b=el('button',{className:'th','aria-label':'Вид сметы: '+n,onclick:()=>{SET.pdfAcc=c;SET.pdfStyle=st;saveSet();paint()}});b.innerHTML=themeSvg(c,st);b.append(n);b.setAttribute('aria-pressed',String(c===SET.pdfAcc&&st===SET.pdfStyle));return b}));paint();
+    const nm=()=>{const t=THEMES.find(([c,st])=>c===SET.pdfAcc&&st===SET.pdfStyle);$('themeName').textContent=t?t[2]:'Своя'};nm();
+    $('themeOpen').onclick=()=>{$('themesheet').hidden=false;const a=box.querySelector('[aria-pressed=true]');if(a)box.scrollLeft=Math.max(0,a.offsetLeft-12)};
+    $('themeDone').onclick=()=>{$('themesheet').hidden=true;nm()};$('themesheet').querySelector('.shade').onclick=$('themeDone').onclick;
+    box.addEventListener('click',nm);
+    const mk=$('setMark'),sync=()=>{$('logoRow').hidden=SET.mark!=='logo';$('logoImg').hidden=!SET.logo;if(SET.logo)$('logoImg').src=SET.logo};
+    mk.value=SET.mark;mk.onchange=()=>{SET.mark=mk.value;saveSet();sync()};sync();
+    $('logoPick').onclick=()=>$('logoFile').click();
+    $('logoFile').onchange=()=>{const f=$('logoFile').files[0];if(!f)return;const u=URL.createObjectURL(f),i=new Image();
+      i.onload=()=>{const k=Math.min(1,320/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);
+        SET.logo=c.toDataURL('image/jpeg',.85);saveSet();loadLogo();sync();URL.revokeObjectURL(u);Shell.toast('Логотип сохранён')};i.onerror=()=>Shell.toast('Не удалось открыть картинку');i.src=u}}
+  loadLogo();
+  $('setFoot').value=SET.foot||'';$('setFoot').oninput=()=>{SET.foot=$('setFoot').value;saveSet();fitTa($('setFoot'))};
   $('setTheme').value=SET.theme;$('setTheme').onchange=()=>{SET.theme=$('setTheme').value;saveSet()};
   applyCur();applyCity()}
 new MutationObserver(()=>{const t=$('msg').textContent;if(t)Shell.toast(t)}).observe($('msg'),{childList:true,characterData:true,subtree:true});
+function nextNum(){const l=[...all].sort((a,b)=>b.t-a.t).map(e=>String(e.num||'').trim()).find(n=>/\d+$/.test(n));
+  if(!l)return '';const m=l.match(/^(.*?)(\d+)$/),d=m[2],v=String(+d+1).padStart(d.length,'0');return m[1]+v}
 function blank(){const p=cur||{owner:'',master:'',site:'',phone:''};
-  return{id:uid(),owner:p.owner??'',num:'',date:today(),kind:'Предварительная',client:'',address:'',master:p.master||'',max:p.max||'',site:p.site||'',phone:p.phone||'',email:p.email||'',discount:'',advance:'',note:p.note??FOOT,status:'Черновик',sent:'',notes:'',title:'',visits:[],exp:[],rows:[{sec:true,name:'Санузел'}],t:Date.now()}}
+  return{id:uid(),owner:p.owner??'',num:nextNum(),date:today(),kind:'Предварительная',client:'',address:'',master:p.master||'',max:p.max||'',site:p.site||'',phone:p.phone||'',email:p.email||'',discount:'',advance:'',note:(SET.foot||p.note)??FOOT,status:'Черновик',sent:'',notes:'',title:'',visits:[],exp:[],rows:[{sec:true,name:'Санузел'}],t:Date.now()}}
 const LS='smeta-v1';
 function local(){try{return JSON.parse(localStorage.getItem(LS))||[]}catch{return[]}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(all));return true}catch{return false}}
@@ -675,6 +768,7 @@ function swipeWrap(node,onCopy,onDel){
   node.addEventListener('touchend',()=>{if(x0===null)return;x0=null;node.style.transition='';if(!mv)return;const o=dx<-70;wrap.classList.toggle('open',o);node.style.transform=o?'translateX(-160px)':'';moved=true;setTimeout(()=>moved=false,350)});
   node.addEventListener('click',ev=>{if(moved||wrap.classList.contains('open')){ev.stopImmediatePropagation();ev.preventDefault();if(!moved){wrap.classList.remove('open');node.style.transform=''}}},true);
   return wrap}
+function doneMark(){document.querySelectorAll('.okmark').forEach(n=>n.remove());const d=document.createElement('div');d.className='okmark';d.innerHTML='<svg viewBox="0 0 48 48"><path d="M12 25l8 8 16-18"/></svg>';document.body.append(d);setTimeout(()=>d.remove(),1200)}
 const hap=()=>{try{if(window.AndroidSave&&AndroidSave.haptic)AndroidSave.haptic();else if(navigator.vibrate)navigator.vibrate(12)}catch{}};
 function swHint(key,wrap){if(!wrap)return;try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch{return}
   const c=wrap.querySelector(':scope>.card-btn,:scope>.box,:scope>.price');if(!c)return;
@@ -702,10 +796,10 @@ function drawRows(){
     const field=(label,key,props)=>{const inp=el(key==='name'?'textarea':'input',{id:key+i,value:r[key],...props});
       inp.oninput=()=>{if(key==='qty')delete r.auto;r[key]=inp.value;if(key==='name')fitTa(inp);if(key!=='name')inp.classList.toggle('bad',Number.isNaN(calc(inp.value)));upd();drawTotals();save()};
       if(key!=='name')inp.classList.toggle('bad',Number.isNaN(calc(r[key])));
-      return el('label',{},label,inp)};
+      return el('label',{},el('span',{textContent:label}),inp)};
     const unit=el('select',{id:'unit'+i},...UNITS.map(u=>el('option',{value:u,textContent:UL(u)})));
     unit.value=r.unit;unit.onchange=()=>{r.unit=unit.value;upd();save()};
-    const nums=el('div',{className:'nums'},field('Кол-во','qty',{inputMode:'decimal'}),el('label',{},'Ед.',unit),field('Цена, '+CS(),'price',{inputMode:'decimal'}));
+    const nums=el('div',{className:'nums'},field('Кол-во','qty',{inputMode:'decimal'}),el('label',{},el('span',{textContent:'Ед.'}),unit),field('Цена, '+CS(),'price',{inputMode:'decimal'}));
     const name=field(num+'. Работа','name',{rows:1,placeholder:'Название работы',autocomplete:'off'});
     const act={copy:()=>{const c={...r};delete c.auto;cur.rows.splice(i+1,0,c);drawRows();drawTotals();save();Shell.toast('Работа продублирована')},
       del:()=>{cur.rows.splice(i,1);drawRows();drawTotals();save();Shell.toast('Работа убрана',()=>{cur.rows.splice(i,0,r);drawRows();drawTotals();save()})}};
@@ -715,6 +809,10 @@ function drawRows(){
   $('rows').replaceChildren(...nodes);fitAll('#rows textarea');
   if(!FINE)swHint('smeta-hint-row',$('rows').querySelector('.swipe'));
   $('roomempty').hidden=nodes.length>0;$('qtyhint').hidden=!nodes.length;
+  $('roomtplwrap').hidden=nodes.length>0||!TPL.length;
+  $('roomtpl').replaceChildren(...TPL.map(t=>el('button',{textContent:t.name,onclick:()=>{
+    cur.rows.splice(R.room+1,0,...t.rows.map(r=>({name:r.name,unit:r.unit,qty:r.qty||'',price:r.price})));
+    save();go('room',R.room);Shell.toast('Из шаблона. Введи размеры')}})));
 }
 // ===== статусы, фильтр, расходы, выезды, фото =====
 const STAT=['Черновик','Отправлена','Согласована','Оплачена'];
@@ -734,8 +832,8 @@ function drawList(){
   $('estlist').replaceChildren(...(items.length?items.map(e=>{
     const t=totals(e).find(r=>r[0]==='Итого'),st=e.status||'Черновик',d=daysSince(e.sent),late=st==='Отправлена'&&d>=3;
     const card=el('button',{className:'card-btn st'+STAT.indexOf(st)+(late?' stlate':'')+(e.id===cur.id?' cur':''),onclick:()=>{if(card.parentNode.classList.contains('open')){card.parentNode.classList.remove('open');card.style.transform='';return}flush();show(e);go('est')}},
-      el('span',{className:'cb-text'},el('b',{textContent:e.title||e.client||e.address||'Без имени'}),
-        el('small',{textContent:[e.title&&(e.client||e.address),e.num&&'№'+e.num,ruDate(e.date),e.kind].filter(Boolean).join(' · ')}),
+      el('span',{className:'cb-text'},el('b',{textContent:e.client||e.title||e.address||'Без имени'}),
+        el('small',{textContent:[e.client&&e.title&&e.title!==e.client&&e.title,e.client&&e.address,e.num&&'№'+e.num,ruDate(e.date),e.kind].filter(Boolean).join(' · ')}),
         el('span',{className:'badge b'+STAT.indexOf(st)+(late?' late':''),textContent:late?'Без ответа '+d+' дн.':st})),
       el('span',{className:'cb-end'},el('b',{textContent:money(t?t[1]:0)}),chev()));
     const acts=el('div',{className:'swacts'},
@@ -759,6 +857,10 @@ function drawList(){
 }
 $('pdfPhone').onclick=()=>{$('pdfsheet').hidden=true;estPdf('phone')};
 $('pdfA4').onclick=()=>{$('pdfsheet').hidden=true;estPdf('a4')};
+$('pdfJpg').onclick=()=>{$('pdfsheet').hidden=true;estPdf('jpg')};
+$('pdfXls').onclick=async()=>{$('pdfsheet').hidden=true;if(invalid()){$('msg').textContent=BAD;return}
+  if(!dl){$('msg').textContent='Сохранить файл здесь не получилось.';return}
+  try{await dl.save({filename:'smeta-'+cur.date+'.xlsx',data:makeEstXlsx()});hap();doneMark();$('msg').textContent='Таблица Excel сохранена.'}catch{$('msg').textContent='Сохранить файл не получилось.'}};
 $('pdfsheet').querySelector('.shade').onclick=()=>{$('pdfsheet').hidden=true};
 $('pricesearch').oninput=()=>drawPrices();
 $('estsearch').oninput=()=>{F.q=$('estsearch').value;drawList()};
@@ -933,6 +1035,8 @@ function drawTemplates(){
   }):[el('p',{className:'hint',textContent:'Шаблонов пока нет. Открой комнату со всеми работами и нажми «Сохранить комнату как шаблон».'})]))}
 drawTplChips();
 $('roomname').oninput=()=>{cur.rows[R.room].name=$('roomname').value;refreshBar();save()};
+$('roomcopy').onclick=()=>{const k=R.room,n=1+segIdx(k).length,block=cur.rows.slice(k,k+n).map(r=>({...r}));
+  block[0].name=(block[0].name||'Помещение')+' (копия)';cur.rows.splice(k+n,0,...block);drawTotals();save();go('est');Shell.toast('Помещение продублировано')};
 $('roomdel').onclick=()=>{
   const k=R.room,block=cur.rows.splice(k,1+segIdx(k).length);drawTotals();save();go('est');
   Shell.toast('Помещение удалено',()=>{cur.rows.splice(k,0,...block);drawTotals();save()})};
@@ -990,13 +1094,34 @@ const filled=()=>cur.rows.filter(r=>r.sec||r.name||r.qty||r.price)
 function invalid(){return filled().some(r=>!r.sec&&(Number.isNaN(calc(r.qty))||Number.isNaN(calc(r.price))))||['discount','advance'].some(f=>Number.isNaN(calc(cur[f]||'')))}
 // страницы A4: светлый вид, крупные строки, числа по правому краю
 const dec=k=>(k/100).toLocaleString('ru-RU',{minimumFractionDigits:k%100?2:0,maximumFractionDigits:2});
+const THEMES=[['#2f52e0','soft','Синяя'],['#1f8a5b','soft','Зелёная'],['#0e7c86','soft','Бирюзовая'],['#c4572b','soft','Терракота'],['#3d4455','soft','Графит'],['#2f52e0','strict','Строгая синяя'],['#3d4455','strict','Строгая серая']];
+const mixW=(h,k)=>{const n=parseInt(h.slice(1),16),f=v=>Math.round(255-(255-v)*k).toString(16).padStart(2,'0');return '#'+f(n>>16)+f((n>>8)&255)+f(n&255)};
+const STRICT=()=>SET.pdfStyle==='strict',ST=r=>STRICT()?Math.min(r||0,8):(r||0);
+const pdfPal=()=>{const B=/^#[0-9a-f]{6}$/i.test(SET.pdfAcc)?SET.pdfAcc:'#2f52e0',st=STRICT();return{INK:'#121c4e',BLUE:B,TINT:mixW(B,st?.06:.09),ZEBRA:st?'#ffffff':mixW(B,.04),LINE:mixW(B,st?.3:.2),MUTE:'#4c547a'}};
+function themeSvg(acc,style){
+  const st=style==='strict',t=mixW(acc,st?.06:.09),z=st?'#fff':mixW(acc,.05),ink='#121c4e',m='#8b93b8',rx=v=>st?Math.min(v,2):v,ln=mixW(acc,.35);
+  const pill=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx(h/2)+'" fill="'+t+'"'+(st?' stroke="'+ln+'" stroke-width=".6"':'')+'/>';
+  const bar=(x,y,w,h,c,o)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+h/2+'" fill="'+c+'"'+(o?' opacity="'+o+'"':'')+'/>';
+  let g='<rect width="100" height="4" fill="'+acc+'"/>'+bar(30,11,40,6,ink,.85)+bar(36,20,28,2.6,m)+bar(45,26,10,2,acc)+pill(7,32,86,9)+pill(7,45,41,12)+pill(52,45,41,12)+
+    bar(23,64,54,5,acc)+bar(32,72,36,2,m);
+  g+='<rect x="7" y="78" width="86" height="6" rx="'+rx(2)+'" fill="'+t+'"/>';
+  [0,1,2].forEach(i=>{const y=86+i*10;if(i===1&&!st)g+='<rect x="7" y="'+(y-1)+'" width="86" height="9" fill="'+z+'"/>';if(st)g+='<rect x="7" y="'+(y+8)+'" width="86" height=".5" fill="'+ln+'"/>';
+    g+=bar(11,y+2,40-i*5,2.6,ink,.7)+bar(70,y+2,17,2.6,ink)});
+  g+=pill(7,116,86,7)+bar(11,118.6,28,2,acc)+bar(72,118.6,15,2,acc);
+  g+='<rect x="14" y="126" width="72" height="11" rx="'+rx(4)+'" fill="'+t+'" stroke="'+acc+'" stroke-width="1"/>'+bar(34,129.5,32,4,ink);
+  return '<svg viewBox="0 0 100 141" aria-hidden="true">'+g+'</svg>'}
+let LOGO=null;const loadLogo=()=>{LOGO=null;if(SET.logo){const i=new Image();i.onload=()=>LOGO=i;i.src=SET.logo}};
+function drawMark(x,cx,cy,r,col){
+  if(SET.mark==='logo'&&LOGO){x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();const k=Math.max(2*r/LOGO.width,2*r/LOGO.height);x.drawImage(LOGO,cx-LOGO.width*k/2,cy-LOGO.height*k/2,LOGO.width*k,LOGO.height*k);x.restore();return true}
+  if(SET.mark==='init'&&(cur.owner||cur.master)){x.fillStyle=col;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.fillStyle='#fff';x.font='700 '+Math.round(r*1.05)+'px Calibri,Carlito,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(cur.owner||cur.master).trim()[0].toUpperCase(),cx,cy+r*.04);x.textBaseline='alphabetic';return true}
+  return false}
 function pages(){
   const W=1240,H=1754,M=70,CW=W-2*M,MID=W/2,BOTTOM=H-M-30,F='Calibri,Carlito,system-ui,Roboto,Arial,sans-serif',list=[];let c,x,y;
-  const INK='#121c4e',BLUE='#2f52e0',TINT='#eef1fd',ZEBRA='#f7f8fe',LINE='#d5dbf5',MUTE='#4c547a';
+  const {INK,BLUE,TINT,ZEBRA,LINE,MUTE}=pdfPal();
   const NUM=M+14,NAME=M+66,UNIT=700,QTY=812,PRICE=990,SUM=W-M-16,NAMEW=UNIT-55-NAME;
   const font=(s,b)=>x.font=(b?'700 ':'400 ')+s+'px '+F;
   const text=(t,px,py,color,align,max)=>{x.fillStyle=color||INK;x.textAlign=align||'left';x.fillText(t,px,py,max)};
-  const rect=(px,py,w,h,color,r)=>{x.fillStyle=color;x.beginPath();x.roundRect?x.roundRect(px,py,w,h,r||0):x.rect(px,py,w,h);x.fill()};
+  const rect=(px,py,w,h,color,r)=>{x.fillStyle=color;x.beginPath();x.roundRect?x.roundRect(px,py,w,h,ST(r)):x.rect(px,py,w,h);x.fill()};
   const page=()=>{c=el('canvas',{width:W,height:H});c.links=[];x=c.getContext('2d');rect(0,0,W,H,'#fff');rect(0,0,W,10,BLUE);list.push(c);y=M};
   const wrap=(t,w)=>{const out=[];String(t).split('\n').forEach(p=>{let s='';p.split(' ').forEach(word=>{
     const test=s?s+' '+word:word;if(x.measureText(test).width<=w){s=test;return}
@@ -1026,11 +1151,12 @@ function pages(){
     y+=60;
   };
   // светлая карточка с крупной суммой
-  const card=(label,value,h)=>{rect(M,y,CW,h,TINT,16);x.strokeStyle=BLUE;x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(M,y,CW,h,16):x.rect(M,y,CW,h);x.stroke();
+  const card=(label,value,h)=>{rect(M,y,CW,h,TINT,16);x.strokeStyle=BLUE;x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(M,y,CW,h,ST(16)):x.rect(M,y,CW,h);x.stroke();
     font(20,true);text(label,MID,y+34,MUTE,'center');font(50,true);text(value,MID,y+h-22,INK,'center',CW-40);y+=h};
   const t=totals(cur),total=t.find(a=>a[0]==='Итого')[1],extra=t.filter(a=>a[0]!=='Итого');
 
   page();y-=6;
+  if(drawMark(x,MID,y+42,42,BLUE))y+=104;
   if(cur.owner)para(cur.owner,56,INK,true,2);
   if(cur.master){x.letterSpacing=cur.owner?'3px':'0px';para(cur.owner?cur.master.toUpperCase():cur.master,cur.owner?23:50,cur.owner?MUTE:INK,true,0);x.letterSpacing='0px'}
   y+=8;rect(MID-44,y,88,5,BLUE,3);y+=34;contacts();
@@ -1097,10 +1223,10 @@ function pages(){
 // версия сметы для телефона: узкая страница, крупный текст, работы карточками
 function pagesMobile(){
   const W=1080,H=1920,M=56,CW=W-2*M,MID=W/2,BOTTOM=H-M-34,F='Calibri,Carlito,system-ui,Roboto,Arial,sans-serif',list=[];let c,x,y;
-  const INK='#121c4e',BLUE='#2f52e0',TINT='#eef1fd',ZEBRA='#f7f8fe',LINE='#d5dbf5',MUTE='#4c547a';
+  const {INK,BLUE,TINT,ZEBRA,LINE,MUTE}=pdfPal();
   const font=(s,b)=>x.font=(b?'700 ':'400 ')+s+'px '+F;
   const text=(t,px,py,color,align,max)=>{x.fillStyle=color||INK;x.textAlign=align||'left';x.fillText(t,px,py,max)};
-  const rect=(px,py,w,h,color,r)=>{x.fillStyle=color;x.beginPath();x.roundRect?x.roundRect(px,py,w,h,r||0):x.rect(px,py,w,h);x.fill()};
+  const rect=(px,py,w,h,color,r)=>{x.fillStyle=color;x.beginPath();x.roundRect?x.roundRect(px,py,w,h,ST(r)):x.rect(px,py,w,h);x.fill()};
   const page=()=>{c=el('canvas',{width:W,height:H});c.links=[];c.pw=360;c.ph=640;x=c.getContext('2d');rect(0,0,W,H,'#fff');rect(0,0,W,12,BLUE);list.push(c);y=M};
   const wrap=(t,w)=>{const out=[];String(t).split('\n').forEach(p=>{let s='';p.split(' ').forEach(word=>{
     const test=s?s+' '+word:word;if(x.measureText(test).width<=w){s=test;return}
@@ -1127,6 +1253,7 @@ function pagesMobile(){
   };
   const t=totals(cur),total=t.find(a=>a[0]==='Итого')[1],extra=t.filter(a=>a[0]!=='Итого');
   page();
+  if(drawMark(x,MID,y+56,56,BLUE))y+=140;
   if(cur.owner)para(cur.owner,66,INK,true,0);
   if(cur.master){x.letterSpacing=cur.owner?'3px':'0px';para(cur.owner?cur.master.toUpperCase():cur.master,cur.owner?28:60,cur.owner?MUTE:INK,true,0);x.letterSpacing='0px'}
   y+=10;rect(MID-50,y,100,6,BLUE,3);y+=40;contacts();y+=30;
@@ -1157,7 +1284,7 @@ function pagesMobile(){
   rect(M,y,CW,92,TINT,12);font(36,true);text('Общий итог',M+22,y+62);text(dec(sum)+' '+CS(),W-M-22,y+62,INK,'right',460);y+=124;
   const pair=([k,v])=>para(k+': '+dec(v)+' '+CS(),32,k==='Остаток к оплате'?BLUE:MUTE,k==='Остаток к оплате');
   extra.filter(a=>/Скидка/.test(a[0])).forEach(pair);
-  rect(M,y,CW,190,TINT,18);x.strokeStyle=BLUE;x.lineWidth=4;x.beginPath();x.roundRect(M,y,CW,190,18);x.stroke();
+  rect(M,y,CW,190,TINT,18);x.strokeStyle=BLUE;x.lineWidth=4;x.beginPath();x.roundRect(M,y,CW,190,ST(18));x.stroke();
   font(26,true);text('ИТОГО ПО СМЕТЕ',MID,y+50,MUTE,'center');font(78,true);text(dec(total)+' '+CS(),MID,y+148,INK,'center',CW-50);y+=222;
   const w=words(Math.floor(total/100)),kop=String(total%100).padStart(2,'0');
   para(w.text[0].toUpperCase()+w.text.slice(1)+' '+w.rub+' '+kop+' '+w.kop,30,MUTE,false,6);
@@ -1167,6 +1294,72 @@ function pagesMobile(){
   if(cur.note)para(cur.note,26,MUTE);
   list.forEach((cv,i)=>{x=cv.getContext('2d');font(24);text((i+1)+' / '+list.length,MID,H-34,MUTE,'center')});
   return list;
+}
+// все страницы телефонной версии одной длинной картинкой
+function longImage(list){
+  const W=list[0].width,H=list[0].height,FOOT=90,TOP=12;
+  const parts=list.map((c,i)=>{
+    const d=c.getContext('2d').getImageData(0,0,W,H-FOOT).data;let r=H-FOOT-1;
+    for(;r>40;r--){let hit=false;for(let q=0;q<W;q+=4){const k=(r*W+q)*4;if(d[k]<245||d[k+1]<245||d[k+2]<245){hit=true;break}}if(hit)break}
+    const y0=i?TOP+14:0,y1=Math.min(H-FOOT,r+(i===list.length-1?70:28));
+    return[c,y0,y1-y0]});
+  const total=parts.reduce((a,p)=>a+p[2],0),k=Math.min(1,14000/total);
+  const out=document.createElement('canvas');out.width=Math.round(W*k);out.height=Math.round(total*k);
+  const g=out.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,out.width,out.height);
+  let y=0;parts.forEach(([c,y0,h])=>{g.drawImage(c,0,y0,W,h,0,y*k,W*k,h*k);y+=h});
+  return out}
+// таблица Excel одной сметы: суммы считаются формулами
+function makeEstXlsx(){
+  const NS='http://schemas.openxmlformats.org/',X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',type='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  const L='ABCDEF',rows=[];let r=0;
+  const put=(cells,ht)=>{r++;rows.push({r,cells,ht});return r};
+  const ref=(i,rw)=>L[i]+rw;
+  const t=totals(cur),filledRows=filled();
+  put([[0,cur.owner||cur.master||'Смета',6]]);
+  if(cur.owner&&cur.master)put([[0,cur.master,0]]);
+  const contacts=[cur.phone,cur.site,cur.email].filter(Boolean).join('   ');if(contacts)put([[0,contacts,0]]);
+  put([]);
+  if(cur.client||cur.title)put([[0,'Заказчик:',1],[1,cur.client||cur.title,0]]);
+  if(cur.address)put([[0,'Объект:',1],[1,cur.address,0]]);
+  put([[0,cur.kind+' смета'+(cur.num?' № '+cur.num:'')+' от '+ruDate(cur.date)+(SET.city?', г. '+SET.city:''),1]]);
+  put([]);
+  put(['№','Работа','Ед.','Кол-во','Цена, '+CS(),'Сумма, '+CS()].map((v,i)=>[i,v,2]));
+  const works=[];let n=0,first=0;
+  filledRows.forEach((w,i)=>{
+    if(w.sec){put([[0,w.name,7],[1,'',7],[2,'',7],[3,'',7],[4,'',7],[5,'',7]]);first=0;return}
+    const row=r+1;if(!first)first=row;n++;works.push(row);
+    put([[0,n,0],[1,short(w.name),0],[2,UL(w.unit),0],[3,qty(w),5],[4,calc(w.price)||0,3],[5,line(w)/100,3,'D'+row+'*E'+row]]);
+    if(roomName(filledRows,i)&&isEnd(filledRows,i)){const a=first,b=r;put([[1,'Итого по помещению «'+roomName(filledRows,i)+'»',1],[5,roomSum(filledRows,i)/100,4,'SUM(F'+a+':F'+b+')']]);first=0}
+  });
+  put([]);
+  const sub=cur.rows.reduce((a,x)=>a+(x.sec?0:line(x)),0);
+  put([[1,'Общий итог',1],[5,sub/100,4,works.length?'SUM('+works.map(k=>'F'+k).join(',')+')':'0']]);
+  t.filter(a=>a[0]!=='Сумма работ'&&!(a[0]==='Итого'&&t.length===1)).forEach(([k,v])=>put([[1,k,k==='Итого'||k==='Остаток к оплате'?1:0],[5,v/100,k==='Итого'||k==='Остаток к оплате'?4:3]]));
+  if(cur.note){put([]);put([[0,cur.note,0]])}
+  const cx=(c,rw)=>{const [i,v,st,f]=c,a=ref(i,rw);
+    if(typeof v==='number')return '<c r="'+a+'" s="'+st+'">'+(f?'<f>'+f+'</f>':'')+'<v>'+v+'</v></c>';
+    return '<c r="'+a+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>'};
+  const sheet=X+'<worksheet xmlns="'+NS+'spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols><col min="1" max="1" width="5" customWidth="1"/><col min="2" max="2" width="58" customWidth="1"/><col min="3" max="3" width="8" customWidth="1"/><col min="4" max="4" width="11" customWidth="1"/><col min="5" max="5" width="13" customWidth="1"/><col min="6" max="6" width="16" customWidth="1"/></cols><sheetData>'+
+    rows.map(o=>'<row r="'+o.r+'">'+o.cells.map(c=>cx(c,o.r)).join('')+'</row>').join('')+'</sheetData><pageMargins left=".5" right=".5" top=".6" bottom=".6" header=".3" footer=".3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>';
+  const styles=X+'<styleSheet xmlns="'+NS+'spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00"/><numFmt numFmtId="165" formatCode="0.###"/></numFmts>'+
+    '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><name val="Calibri"/></font></fonts>'+
+    '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEF1FD"/></patternFill></fill></fills>'+
+    '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFBFC6E8"/></bottom><diagonal/></border></borders>'+
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8">'+
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
+    '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'+
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>'+
+    '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+
+    '<xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'+
+    '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+
+    '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>'+
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>';
+  return zip([
+    ['[Content_Types].xml',X+'<Types xmlns="'+NS+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+type+'sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="'+type+'worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="'+type+'styles+xml"/></Types>'],
+    ['_rels/.rels',X+'<Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+NS+'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml',X+'<workbook xmlns="'+NS+'spreadsheetml/2006/main" xmlns:r="'+NS+'officeDocument/2006/relationships"><sheets><sheet name="Смета" sheetId="1" r:id="rId1"/></sheets><calcPr fullCalcOnLoad="1"/></workbook>'],
+    ['xl/_rels/workbook.xml.rels',X+'<Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+NS+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+NS+'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml',styles],['xl/worksheets/sheet1.xml',sheet]]);
 }
 // простой PDF из картинок страниц
 function makePdf(canvases){
@@ -1190,16 +1383,17 @@ function makePdf(canvases){
 const BAD='Проверьте поля с красной рамкой: там ошибка в числе.';
 const estPdf=async(kind)=>{
   if(invalid()){$('msg').textContent=BAD;return}
-  const list=kind==='phone'?pagesMobile():pages();
-  const imgs=list.map((c,i)=>el('img',{src:c.toDataURL('image/png'),alt:'Страница сметы '+(i+1)}));
+  const list=kind==='phone'||kind==='jpg'?pagesMobile():pages();
+  const long=kind==='jpg'?longImage(list):null;
+  const imgs=long?[el('img',{src:long.toDataURL('image/jpeg',.9),alt:'Смета одной картинкой'})]:list.map((c,i)=>el('img',{src:c.toDataURL('image/png'),alt:'Страница сметы '+(i+1)}));
   $('preview').replaceChildren(...imgs.map(i=>i.cloneNode()));
   const zero=filled().some(r=>!r.sec&&!line(r));
   const fallback='Файл сохранить не получилось. Ниже готовая смета: сделайте снимок экрана или удерживайте картинку.';
   const save=async()=>{
     if(!dl){o.remove();$('msg').textContent=fallback;return}
-    try{await dl.save({filename:'smeta-'+cur.date+(kind==='phone'?'-phone':'')+'.pdf',data:makePdf(list)});hap();o.remove();$('msg').textContent=zero?'PDF готов, но есть строки с суммой 0: проверьте количество и цену.':'PDF готов.'}
+    try{const jpg=kind==='jpg';await dl.save({filename:'smeta-'+cur.date+(kind==='phone'?'-phone':'')+(jpg?'.jpg':'.pdf'),data:jpg?await new Promise((ok,no)=>long.toBlob(b=>b?ok(b):no(),'image/jpeg',.92)):makePdf(list)});hap();doneMark();o.remove();const w=jpg?'Картинка':'PDF';$('msg').textContent=zero?w+' готов, но есть строки с суммой 0: проверьте количество и цену.':w+(jpg?' сохранена.':' готов.')}
     catch{o.remove();$('msg').textContent=fallback}};
-  const o=el('div',{className:'pv'},el('div',{className:'pv-bar'},el('button',{textContent:'← Править',onclick:()=>o.remove()}),el('button',{className:'main',textContent:'Сохранить PDF',onclick:save})),
+  const o=el('div',{className:'pv'},el('div',{className:'pv-bar'},el('button',{textContent:'← Править',onclick:()=>o.remove()}),el('button',{className:'main',textContent:kind==='jpg'?'Сохранить картинку':'Сохранить PDF',onclick:save})),
     ...(zero?[el('p',{className:'hint warnTxt',textContent:'Есть строки с суммой 0: проверь количество и цену.'})]:[]),...imgs);
   document.body.append(o);o.scrollTop=0;
 };
