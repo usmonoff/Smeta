@@ -482,7 +482,7 @@ try{Object.assign(SET,JSON.parse(localStorage.getItem('smeta-set')||'{}'))}catch
 if(!CURS[SET.cur])SET.cur='RUB';
 const CUR=()=>CURS[SET.cur];const CS=()=>CUR().s;
 const UL=u=>SET.units==='m2'?({'м.кв.':'м²','м.п.':'пог. м'}[u]||u):u;
-const APP_VERSION='2.7',APP_DATE='10 декабря 2026';
+const APP_VERSION='2.7.2',APP_DATE='10 декабря 2026';
 function applyTheme(){if(SET.theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=SET.theme;sendBars()}
 function sendBars(){try{const dark=SET.theme==='dark'||(SET.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(window.AndroidSave&&AndroidSave.setBars)AndroidSave.setBars(dark)}catch{}}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sendBars)}catch{}
@@ -1245,7 +1245,7 @@ function drawPrices(){
     const del=()=>{const k=prices.items.indexOf(p);prices.items.splice(k,1);savePrices();drawPrices();Shell.toast('Расценка удалена',()=>{prices.items.splice(k,0,p);savePrices();drawPrices()})};
     const card=el('div',{className:'price'},el('label',{},'Работа',name),el('div',{className:'row'},el('label',{},'Ед.',unit),el('label',{},'Цена, '+CS(),price)),...(FINE?[el('div',{},inlineBtns(copy,del,'Удалить'))]:[]));
     return FINE?card:swipeWrap(card,copy,del);
-  }));fitAll('#pricelist textarea');
+  }));if(!$('pricelist').children.length)$('pricelist').append(el('div',{className:'emptybox'},el('b',{textContent:pq?'Ничего не найдено':'В этой категории пусто'}),el('span',{textContent:pq?'Попробуй другое слово.':'Добавь свою расценку, она появится в списке работ.'}),...(pq?[]:[el('button',{className:'main',textContent:'+ Расценка',onclick:()=>{const b=document.getElementById('priceadd');if(b)b.click()}})])));fitAll('#pricelist textarea');
 }
 $('priceadd').onclick=()=>{const p={cat:priceCat,name:'',unit:'м.кв.',price:''};prices.items.push(p);savePrices();drawPrices();$('pricelist').lastChild.querySelector('textarea').focus()};
 
@@ -1401,6 +1401,10 @@ start();
 </script>
 <script>
 window.appBack=()=>Shell.back();
+(()=>{let x0=null,y0=0;
+  addEventListener('touchstart',e=>{const t=e.touches[0];x0=e.touches.length===1&&t.clientX<=30?t.clientX:null;y0=t.clientY},{passive:true});
+  addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);x0=null;
+    if(dx>70&&dy<70&&document.body.classList.contains('sub')){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();Shell.back()}},{passive:true})})();
 (()=>{const bar=document.getElementById('kbbar'),RX=/^(qty|price)\d+$|^(dl|dw|dh|dop)$/;let cu=null;
   const ins=v=>{if(!cu)return;const a=cu.selectionStart??cu.value.length,b=cu.selectionEnd??a;cu.value=cu.value.slice(0,a)+v+cu.value.slice(b);try{cu.setSelectionRange(a+1,a+1)}catch{}cu.dispatchEvent(new Event('input',{bubbles:true}))};
   bar.replaceChildren(...[['×','*'],['+','+'],['−','-'],[',',','],['(','('],[')',')']].map(([t,v])=>el('button',{textContent:t,onpointerdown:ev=>{ev.preventDefault();ins(v)}})));
