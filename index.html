@@ -51,7 +51,7 @@ main{max-width:640px;margin:0 auto;padding-block:6px 200px;display:flex;flex-dir
 #tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #tabs [aria-current="true"]{color:var(--acc)}
 #tabs .tabadd{justify-content:center}
-#tabs .tabadd span{width:52px;height:52px;border-radius:50%;background:var(--acc);color:var(--on);display:grid;place-items:center;margin-top:-18px;box-shadow:0 4px 14px rgba(11,99,229,.4)}
+#tabs .tabadd span{width:52px;height:52px;border-radius:50%;background:var(--acc);color:var(--on);display:grid;place-items:center;margin-top:-18px;box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 40%,transparent)}
 #tabs .tabadd svg{width:28px;height:28px;stroke-width:2.4}
 body.typing #tabs{display:none}
 #barAct{width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;margin-left:auto;background:transparent;color:var(--acc);border-radius:50%;flex:none}
@@ -457,9 +457,8 @@ body:not(.sub) #saved{display:none}
     <label class="srow stack-row">Текст внизу новых смет<textarea id="setFoot" rows="3" placeholder="Например: цены действительны 14 дней"></textarea></label>
     <label class="srow">Значок в PDF<select id="setMark"><option value="none">Нет</option><option value="init">Инициалы</option><option value="logo">Свой логотип</option></select></label>
     <div class="srow" id="logoRow" hidden>Логотип<span class="logoRow"><img id="logoImg" alt="" hidden><button id="logoPick">Выбрать</button><input type="file" id="logoFile" accept="image/*" hidden></span></div>
-    <label class="srow">Оформление<select id="setTheme"><option value="auto">Как в системе</option><option value="light">Светлое</option><option value="dark">Тёмное</option></select></label>
   </div>
-  <button class="card-btn" id="themeOpen"><span class="cb-text"><b>Вид сметы</b><small id="themeName"></small></span><span>›</span></button>
+  <button class="card-btn" id="themeOpen"><span class="cb-text"><b>Оформление</b><small id="themeName"></small></span><span>›</span></button>
   <button class="card-btn" data-open="templates"><span class="cb-text"><b>Шаблоны комнат</b><small>Готовые наборы работ для санузла, кухни…</small></span><span>›</span></button>
   <button class="card-btn" data-open="backup"><span class="cb-text"><b>Экспорт и импорт</b><small>Сохранить в Excel и загрузить обратно</small></span><span>›</span></button>
   <button class="card-btn" data-open="about"><span class="cb-text"><b>О приложении</b><small>Версия, что нового</small></span><span>›</span></button>
@@ -521,7 +520,7 @@ body:not(.sub) #saved{display:none}
   <button id="pdfA4">Для печати (A4)<small>PDF, страницы формата А4</small></button>
   <button id="pdfJpg">Длинная картинка (JPG)<small>одно изображение, удобно отправить в мессенджер</small></button>
   <button id="pdfXls">Таблица Excel (.xlsx)<small>с формулами, можно править в Excel</small></button></div></div>
-<div id="themesheet" hidden><div class="shade"></div><div class="sheet"><strong>Вид сметы</strong><small class="hint">Листай вбок, нажми на нужный</small><div class="themes" id="themes"></div><button class="main" id="themeDone">Готово</button></div></div>
+<div id="themesheet" hidden><div class="shade"></div><div class="sheet"><strong>Оформление</strong><small class="hint">Тема</small><div class="chips" id="modeChips"></div><small class="hint">Цвет и вид: меняет приложение и смету. Листай вбок.</small><div class="themes" id="themes"></div><button class="main" id="themeDone">Готово</button></div></div>
 <div id="kbbar" hidden></div>
 <div id="toast" role="status"><span></span><button hidden>Отменить</button></div>
 <script>
@@ -557,10 +556,15 @@ try{Object.assign(SET,JSON.parse(localStorage.getItem('smeta-set')||'{}'))}catch
 if(!CURS[SET.cur])SET.cur='RUB';
 const CUR=()=>CURS[SET.cur];const CS=()=>CUR().s;
 const UL=u=>SET.units==='m2'?({'м.кв.':'м²','м.п.':'пм'}[u]||u):u;
-const APP_VERSION='2.12.2',APP_DATE='12 декабря 2026';
-function applyTheme(){if(SET.theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=SET.theme;sendBars()}
+const APP_VERSION='2.13.0',APP_DATE='12 декабря 2026';
+function hx(h){const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]}
+function hmix(a,b,k){const A=hx(a),B=hx(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')}
+function isDark(){return SET.theme==='dark'||(SET.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)}
+function applyAccent(){const st=document.documentElement.style,base=/^#[0-9a-f]{6}$/i.test(SET.pdfAcc)?SET.pdfAcc:'#2f52e0',d=isDark();
+  st.setProperty('--acc',d?hmix(base,'#ffffff',.42):base);st.setProperty('--soft',d?hmix(base,'#1c1c1e',.8):hmix(base,'#ffffff',.9));st.setProperty('--on',d?'#0b0f16':'#ffffff')}
+function applyTheme(){if(SET.theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=SET.theme;applyAccent();sendBars()}
 function sendBars(){try{const dark=SET.theme==='dark'||(SET.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(window.AndroidSave&&AndroidSave.setBars)AndroidSave.setBars(dark)}catch{}}
-try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sendBars)}catch{}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyAccent();sendBars()})}catch{}
 function saveSet(){try{localStorage.setItem('smeta-set',JSON.stringify(SET))}catch{}applyTheme()}
 function applyCur(){document.querySelectorAll('[data-cs]').forEach(l=>{l.firstChild.textContent=l.dataset.cs+', '+CS()})}
 function applyCity(){const a=$('address');if(a)a.placeholder=SET.city?SET.city+', улица, дом':'Адрес объекта'}
@@ -703,7 +707,9 @@ function initSettings(){
   $('setCity').value=SET.city;$('setCity').oninput=()=>{SET.city=$('setCity').value.trim();saveSet();applyCity()};
   $('setUnits').value=SET.units;$('setUnits').onchange=()=>{SET.units=$('setUnits').value;saveSet();$('ownunit').replaceChildren(...UNITS.map(u=>el('option',{value:u,textContent:UL(u)})))};
   {const box=$('themes'),paint=()=>box.replaceChildren(...THEMES.map(([c,st,n])=>{const b=el('button',{className:'th','aria-label':'Вид сметы: '+n,onclick:()=>{SET.pdfAcc=c;SET.pdfStyle=st;saveSet();paint()}});b.innerHTML=themeSvg(c,st);b.append(n);b.setAttribute('aria-pressed',String(c===SET.pdfAcc&&st===SET.pdfStyle));return b}));paint();
-    const nm=()=>{const t=THEMES.find(([c,st])=>c===SET.pdfAcc&&st===SET.pdfStyle);$('themeName').textContent=t?t[2]:'Своя'};nm();
+    const MODES=[['auto','Как в системе'],['light','Светлая'],['dark','Тёмная']];
+    const nm=()=>{const t=THEMES.find(([c,st])=>c===SET.pdfAcc&&st===SET.pdfStyle);$('themeName').textContent=(MODES.find(m=>m[0]===SET.theme)||MODES[0])[1]+' · '+(t?t[2]:'своя')};
+    const modes=()=>{$('modeChips').replaceChildren(...MODES.map(([v,n])=>{const b=el('button',{textContent:n,onclick:()=>{SET.theme=v;saveSet();modes();nm()}});b.setAttribute('aria-pressed',String(v===SET.theme));return b}))};modes();nm();
     $('themeOpen').onclick=()=>{$('themesheet').hidden=false;const a=box.querySelector('[aria-pressed=true]');if(a)box.scrollLeft=Math.max(0,a.offsetLeft-12)};
     $('themeDone').onclick=()=>{$('themesheet').hidden=true;nm()};$('themesheet').querySelector('.shade').onclick=$('themeDone').onclick;
     box.addEventListener('click',nm);
@@ -715,7 +721,6 @@ function initSettings(){
         SET.logo=c.toDataURL('image/jpeg',.85);saveSet();loadLogo();sync();URL.revokeObjectURL(u);Shell.toast('Логотип сохранён')};i.onerror=()=>Shell.toast('Не удалось открыть картинку');i.src=u}}
   loadLogo();
   $('setFoot').value=SET.foot||'';$('setFoot').oninput=()=>{SET.foot=$('setFoot').value;saveSet();fitTa($('setFoot'))};
-  $('setTheme').value=SET.theme;$('setTheme').onchange=()=>{SET.theme=$('setTheme').value;saveSet()};
   applyCur();applyCity()}
 new MutationObserver(()=>{const t=$('msg').textContent;if(t)Shell.toast(t)}).observe($('msg'),{childList:true,characterData:true,subtree:true});
 function nextNum(){const l=[...all].sort((a,b)=>b.t-a.t).map(e=>String(e.num||'').trim()).find(n=>/\d+$/.test(n));
@@ -1393,7 +1398,7 @@ const estPdf=async(kind)=>{
     if(!dl){o.remove();$('msg').textContent=fallback;return}
     try{const jpg=kind==='jpg';await dl.save({filename:'smeta-'+cur.date+(kind==='phone'?'-phone':'')+(jpg?'.jpg':'.pdf'),data:jpg?await new Promise((ok,no)=>long.toBlob(b=>b?ok(b):no(),'image/jpeg',.92)):makePdf(list)});hap();doneMark();o.remove();const w=jpg?'Картинка':'PDF';$('msg').textContent=zero?w+' готов, но есть строки с суммой 0: проверьте количество и цену.':w+(jpg?' сохранена.':' готов.')}
     catch{o.remove();$('msg').textContent=fallback}};
-  const o=el('div',{className:'pv'},el('div',{className:'pv-bar'},el('button',{textContent:'← Править',onclick:()=>o.remove()}),el('button',{className:'main',textContent:kind==='jpg'?'Сохранить картинку':'Сохранить PDF',onclick:save})),
+  const o=el('div',{className:'pv'},el('div',{className:'pv-bar'},el('button',{textContent:'Править',onclick:()=>o.remove()}),el('button',{className:'main',textContent:kind==='jpg'?'Сохранить картинку':'Сохранить PDF',onclick:save})),
     ...(zero?[el('p',{className:'hint warnTxt',textContent:'Есть строки с суммой 0: проверь количество и цену.'})]:[]),...imgs);
   document.body.append(o);o.scrollTop=0;
 };
