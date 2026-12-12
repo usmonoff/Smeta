@@ -323,6 +323,11 @@ body:not(.sub) #saved{display:none}
 .srow.stack-row{display:flex;flex-direction:column!important;align-items:stretch;gap:6px}
 .srow.stack-row textarea{width:100%!important;text-align:left;resize:none;min-height:70px}
 
+#footsheet{position:fixed;inset:0;z-index:35;display:flex;align-items:flex-end;justify-content:center}
+#footsheet .shade{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:fade .15s}
+#footsheet .sheet{position:relative;width:min(640px,100%);background:var(--card);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;animation:rise .2s ease-out}
+#footsheet strong{font-size:20px;margin:2px 4px 0}
+#footsheet textarea{min-height:120px;resize:none;font-size:17px}
 #themesheet{position:fixed;inset:0;z-index:35;display:flex;align-items:flex-end;justify-content:center}
 #themesheet .shade{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:fade .15s}
 #themesheet .sheet{position:relative;width:min(640px,100%);background:var(--card);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;animation:rise .2s ease-out}
@@ -454,10 +459,10 @@ body:not(.sub) #saved{display:none}
     <label class="srow">Город<input id="setCity" placeholder="Например, Новосибирск" autocomplete="off"></label>
     <label class="srow">Единицы измерения<select id="setUnits"><option value="m2">м² · пм</option><option value="ru">м.кв. · м.п.</option></select></label>
     <label class="srow">Язык<select id="setLang"><option value="ru">Русский</option><option disabled>English — скоро</option><option disabled>Oʻzbekcha — скоро</option><option disabled>Тоҷикӣ — скоро</option></select></label>
-    <label class="srow stack-row">Текст внизу новых смет<textarea id="setFoot" rows="3" placeholder="Например: цены действительны 14 дней"></textarea></label>
     <label class="srow">Значок в PDF<select id="setMark"><option value="none">Нет</option><option value="init">Инициалы</option><option value="logo">Свой логотип</option></select></label>
     <div class="srow" id="logoRow" hidden>Логотип<span class="logoRow"><img id="logoImg" alt="" hidden><button id="logoPick">Выбрать</button><input type="file" id="logoFile" accept="image/*" hidden></span></div>
   </div>
+  <button class="card-btn" id="footOpen"><span class="cb-text"><b>Текст внизу смет</b><small id="footName"></small></span><span>›</span></button>
   <button class="card-btn" id="themeOpen"><span class="cb-text"><b>Оформление</b><small id="themeName"></small></span><span>›</span></button>
   <button class="card-btn" data-open="templates"><span class="cb-text"><b>Шаблоны комнат</b><small>Готовые наборы работ для санузла, кухни…</small></span><span>›</span></button>
   <button class="card-btn" data-open="backup"><span class="cb-text"><b>Экспорт и импорт</b><small>Сохранить в Excel и загрузить обратно</small></span><span>›</span></button>
@@ -521,6 +526,7 @@ body:not(.sub) #saved{display:none}
   <button id="pdfJpg">Длинная картинка (JPG)<small>одно изображение, удобно отправить в мессенджер</small></button>
   <button id="pdfXls">Таблица Excel (.xlsx)<small>с формулами, можно править в Excel</small></button></div></div>
 <div id="themesheet" hidden><div class="shade"></div><div class="sheet"><strong>Оформление</strong><small class="hint">Тема</small><div class="chips" id="modeChips"></div><small class="hint">Цвет и вид: меняет приложение и смету. Листай вбок.</small><div class="themes" id="themes"></div><button class="main" id="themeDone">Готово</button></div></div>
+<div id="footsheet" hidden><div class="shade"></div><div class="sheet"><strong>Текст внизу смет</strong><small class="hint">Подставляется во все новые сметы. В старых смет не меняется.</small><textarea id="setFoot" rows="5" placeholder="Например: цены действительны 14 дней"></textarea><button class="main" id="footDone">Готово</button></div></div>
 <div id="kbbar" hidden></div>
 <div id="toast" role="status"><span></span><button hidden>Отменить</button></div>
 <script>
@@ -532,7 +538,14 @@ const Shell=(()=>{
   const TAB={est:'list',room:'list',visits:'me',backup:'settings',about:'settings',templates:'settings'};
   $('navbtn').onclick=()=>back&&back();
   document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{const f=go[b.dataset.go];f&&f()});
-  addEventListener('focusin',e=>document.body.classList.toggle('typing',e.target.matches('input:not([type=checkbox]),textarea')));
+  const vvH=()=>(window.visualViewport?visualViewport.height:innerHeight);let baseH=Math.max(innerHeight,vvH()),kbSeen=false;
+  const isEd=e=>e&&e.matches&&e.matches('input:not([type=checkbox]):not([type=file]),textarea');
+  const kbOpen=()=>baseH-Math.min(innerHeight,vvH())>120;
+  const kbCheck=()=>{const a=document.activeElement;if(!isEd(a)){baseH=Math.max(innerHeight,vvH());kbSeen=false;return}
+    if(kbOpen())kbSeen=true;else if(kbSeen){kbSeen=false;a.blur();document.body.classList.remove('typing')}};
+  (window.visualViewport||window).addEventListener('resize',kbCheck);
+  addEventListener('pointerdown',e=>{const a=document.activeElement;if(isEd(a)&&!e.target.closest('input,textarea,select,label,#kbbar')){a.blur()}},true);
+  addEventListener('focusin',e=>{if(isEd(e.target)){kbSeen=false;document.body.classList.add('typing')}});
   addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches('input:not([type=checkbox]),textarea'))document.body.classList.remove('typing')},60));
   return{go,
     bar(title,fn,act){back=fn||null;$('barTitle').textContent=title;$('navbtn').hidden=!back;document.body.classList.toggle('sub',!!back);const a=$('barAct');a.hidden=!act;a.onclick=act||null},
@@ -543,8 +556,9 @@ const Shell=(()=>{
       $('dockLabel').textContent=c.label||'';$('dockSum').textContent=c.sum||'';$('dockBtn').textContent=c.btn;$('dockBtn').onclick=c.onclick;
       d.querySelector('.info').hidden=!c.label},
     toast(t,undo){if(typeof hap==='function')hap();const n=$('toast'),b=n.querySelector('button');n.firstElementChild.textContent=t;b.hidden=!undo;b.onclick=()=>{undo();n.classList.remove('on','act')};n.classList.toggle('act',!!undo);n.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>n.classList.remove('on','act'),undo?6500:3500)},
-    back(){if(!$('themesheet').hidden){$('themesheet').hidden=true;return true}if(!$('pdfsheet').hidden){$('pdfsheet').hidden=true;return true}const pv=document.querySelector('.pv');if(pv){pv.remove();return true}
-      if(!$('picker').hidden){closePicker();return true}if(back){back();return true}if(cur!=='list'){go.list();return true}return false}};
+    back(){if(!$('footsheet').hidden){$('footDone').onclick();return true}if(!$('themesheet').hidden){$('themesheet').hidden=true;return true}if(!$('pdfsheet').hidden){$('pdfsheet').hidden=true;return true}const pv=document.querySelector('.pv');if(pv){pv.remove();return true}
+      if(!$('picker').hidden){closePicker();return true}if(back){if(window.hist&&hist.d>0)history.back();else back();return true}if(cur!=='list'){go.list();return true}return false},
+    popBack(){if(back)back()}};
 })();
 </script>
 <script>
@@ -556,12 +570,13 @@ try{Object.assign(SET,JSON.parse(localStorage.getItem('smeta-set')||'{}'))}catch
 if(!CURS[SET.cur])SET.cur='RUB';
 const CUR=()=>CURS[SET.cur];const CS=()=>CUR().s;
 const UL=u=>SET.units==='m2'?({'м.кв.':'м²','м.п.':'пм'}[u]||u):u;
-const APP_VERSION='2.13.0',APP_DATE='12 декабря 2026';
+const APP_VERSION='2.13.1',APP_DATE='12 декабря 2026';
 function hx(h){const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]}
 function hmix(a,b,k){const A=hx(a),B=hx(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')}
 function isDark(){return SET.theme==='dark'||(SET.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)}
 function applyAccent(){const st=document.documentElement.style,base=/^#[0-9a-f]{6}$/i.test(SET.pdfAcc)?SET.pdfAcc:'#2f52e0',d=isDark();
-  st.setProperty('--acc',d?hmix(base,'#ffffff',.42):base);st.setProperty('--soft',d?hmix(base,'#1c1c1e',.8):hmix(base,'#ffffff',.9));st.setProperty('--on',d?'#0b0f16':'#ffffff')}
+  st.setProperty('--acc',d?hmix(base,'#ffffff',.42):base);st.setProperty('--soft',d?hmix(base,'#1c1c1e',.8):hmix(base,'#ffffff',.9));st.setProperty('--on',d?'#0b0f16':'#ffffff');
+  try{let m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',d?'#0b0b0f':'#f2f2f7')}catch{}}
 function applyTheme(){if(SET.theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=SET.theme;applyAccent();sendBars()}
 function sendBars(){try{const dark=SET.theme==='dark'||(SET.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(window.AndroidSave&&AndroidSave.setBars)AndroidSave.setBars(dark)}catch{}}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyAccent();sendBars()})}catch{}
@@ -662,7 +677,12 @@ const TITLES={visits:'Выезды',list:'Сметы',prices:'Расценки',
 const SUBOF={visits:'me',backup:'settings',about:'settings',templates:'settings'};
 const roomTotal=i0=>segIdx(i0).reduce((a,i)=>a+line(cur.rows[i]),0);
 const depthOf=s=>s==='room'?2:s==='est'?1:SUBOF[s]?depthOf(SUBOF[s])+1:0;
+window.hist={d:0,sync:0};
+function histSync(nd){try{
+  if(nd>hist.d){while(hist.d<nd){hist.d++;history.pushState({smeta:hist.d},'')}}
+  else if(nd<hist.d){const k=hist.d-nd;hist.d=nd;hist.sync++;history.go(-k)}}catch{}}
 function go(screen,room){
+  histSync(depthOf(screen));
   {const d=depthOf(screen)-depthOf(R.screen||'list'),st=document.documentElement.style;
    if(d>0){st.setProperty('--dx','26px');st.setProperty('--dy','0px')}else if(d<0){st.setProperty('--dx','-26px');st.setProperty('--dy','0px')}else{st.setProperty('--dx','0px');st.setProperty('--dy','8px')}}
   if(screen==='room')R.room=room;
@@ -720,7 +740,11 @@ function initSettings(){
       i.onload=()=>{const k=Math.min(1,320/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);
         SET.logo=c.toDataURL('image/jpeg',.85);saveSet();loadLogo();sync();URL.revokeObjectURL(u);Shell.toast('Логотип сохранён')};i.onerror=()=>Shell.toast('Не удалось открыть картинку');i.src=u}}
   loadLogo();
-  $('setFoot').value=SET.foot||'';$('setFoot').oninput=()=>{SET.foot=$('setFoot').value;saveSet();fitTa($('setFoot'))};
+  {const fn=()=>{const t=(SET.foot||'').trim();$('footName').textContent=t?(t.length>44?t.slice(0,44)+'…':t):'Не задан'};
+    $('setFoot').value=SET.foot||'';$('setFoot').oninput=()=>{SET.foot=$('setFoot').value;saveSet();fn()};fn();
+    $('footOpen').onclick=()=>{$('footsheet').hidden=false};
+    $('footDone').onclick=()=>{$('footsheet').hidden=true;document.activeElement&&document.activeElement.blur&&document.activeElement.blur()};
+    $('footsheet').querySelector('.shade').onclick=$('footDone').onclick}
   applyCur();applyCity()}
 new MutationObserver(()=>{const t=$('msg').textContent;if(t)Shell.toast(t)}).observe($('msg'),{childList:true,characterData:true,subtree:true});
 function nextNum(){const l=[...all].sort((a,b)=>b.t-a.t).map(e=>String(e.num||'').trim()).find(n=>/\d+$/.test(n));
@@ -1600,6 +1624,11 @@ start();
 </script>
 <script>
 window.appBack=()=>Shell.back();
+try{history.replaceState({smeta:-1},'');history.pushState({smeta:0},'')}catch{}
+addEventListener('popstate',()=>{
+  if(hist.sync>0){hist.sync--;return}
+  if(!$('footsheet').hidden||!$('themesheet').hidden||!$('pdfsheet').hidden||document.querySelector('.pv')||!$('picker').hidden){Shell.back();try{history.pushState({smeta:hist.d},'')}catch{}return}
+  if(hist.d>0){hist.d--;Shell.popBack()}else{try{history.back()}catch{}}});
 (()=>{let x0=null,y0=0;
   addEventListener('touchstart',e=>{const t=e.touches[0];x0=e.touches.length===1&&t.clientX<=30?t.clientX:null;y0=t.clientY},{passive:true});
   addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);x0=null;
