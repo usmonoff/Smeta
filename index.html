@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b63e5">
+<meta name="theme-color" content="#f2f2f7">
 <meta name="mobile-web-app-capable" content="yes">
 
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -662,6 +662,7 @@ body:not(.heroin) #dock #dockSum{font-size:26px}
   <p class="sect">Жесты</p>
   <div class="group"><ul class="news"><li>Свайп вправо по карточке: копия, влево: удалить (сметы, помещения, работы, расходы)</li><li>Свайп от левого края экрана: назад</li></ul></div>
   <p class="sect">Что нового</p>
+    <li><b>2.25.1</b> — веб-версия на Android: нижняя и верхняя полосы браузера берут цвет оформления.</li>
     <li><b>2.25.0</b> — нижняя полоса Android в цвет оформления; пробелы в больших числах при вводе; итог по помещению сверху; свайп «назад» следует за пальцем.</li>
   <div class="group"><ul class="news">
     <li>Блок «Защита данных» в экспорте и импорте: запрос постоянного хранилища, подсказка как установить на главный экран</li>
@@ -817,7 +818,7 @@ try{Object.assign(SET,JSON.parse(localStorage.getItem('smeta-set')||'{}'))}catch
 if(!CURS[SET.cur])SET.cur='RUB';
 const CUR=()=>CURS[SET.cur];const CS=()=>CUR().s;
 const UL=u=>SET.units==='m2'?({'м.кв.':'м²','м.п.':'пм'}[u]||u):u;
-const APP_VERSION='2.25.0',APP_DATE='14 декабря 2026';
+const APP_VERSION='2.25.1',APP_DATE='14 декабря 2026';
 function hx(h){const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]}
 function fmtNum(v){const m=/^([\d\s]*)([.,]\d*)?$/.exec(v);if(!m)return v;const d=m[1].replace(/\s/g,'');if(d.length<4)return d+(m[2]||'');return d.replace(/\B(?=(\d{3})+$)/g,' ')+(m[2]||'')}
 function liveFmt(inp){const v=inp.value,c=inp.selectionStart??v.length,n=(v.slice(0,c).match(/[\d.,]/g)||[]).length,f=fmtNum(v);if(f===v)return;inp.value=f;let k=0,pos=0;if(n){for(;pos<f.length&&k<n;pos++)if(/[\d.,]/.test(f[pos]))k++}try{inp.setSelectionRange(pos,pos)}catch{}}
@@ -825,7 +826,7 @@ function hmix(a,b,k){const A=hx(a),B=hx(b);return '#'+A.map((v,i)=>Math.round(v+
 function isDark(){return SET.theme==='dark'||(SET.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)}
 function applyAccent(){const st=document.documentElement.style,base=/^#[0-9a-f]{6}$/i.test(SET.pdfAcc)?SET.pdfAcc:'#2f52e0',d=isDark();
   st.setProperty('--acc',d?hmix(base,'#ffffff',.42):base);st.setProperty('--soft',d?hmix(base,'#1c1c1e',.8):hmix(base,'#ffffff',.9));st.setProperty('--on',d?'#0b0f16':'#ffffff');
-  try{let m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',d?'#0b0b0f':'#f2f2f7')}catch{}}
+  try{let m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',window.AndroidSave?(d?'#0b0b0f':'#f2f2f7'):(d?hmix(base,'#000000',.45):base))}catch{}}
 function applyTheme(){if(SET.theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=SET.theme;applyAccent();sendBars()}
 function sendBars(){try{const dark=SET.theme==='dark'||(SET.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(window.AndroidSave&&AndroidSave.setBars)AndroidSave.setBars(dark);if(window.AndroidSave&&AndroidSave.setNavColor){const b=/^#[0-9a-f]{6}$/i.test(SET.pdfAcc)?SET.pdfAcc:'#2f52e0';AndroidSave.setNavColor(dark?hmix(b,'#000000',.45):b)}}catch{}}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyAccent();sendBars()})}catch{}
