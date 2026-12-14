@@ -641,6 +641,7 @@ body:not(.sub) #barAct{margin-left:auto!important}
     <li>Плавные шторки и переходы, мягкое нажатие кнопок, скользящие переключатели</li>
     <li>Свайп влево: красное «Удалить», вправо: синяя «Копия», по форме карточки</li>
     <li>Лёгкая вибрация при свайпе</li>
+    <li>Свайпы у помещений внутри сметы (копия и удаление), цифровая клавиатура для количества при добавлении работы</li>
     <li>Подпись «Удалить»/«Копия» в свайпе по центру, расходы удаляются свайпом, «Текст под сметой» фиксирован на 3 строки</li>
     <li>Вкладка «Шаблоны» вместо «Расценок» (расценки теперь в настройках); новые расценки сверху, пустые без цены и шаблоны без работ удаляются сами</li>
     <li>Площади пола, стен и периметра в размерах помещения можно править; плюс в шапке «Расценок» и «Шаблонов комнат»</li>
@@ -783,7 +784,7 @@ try{Object.assign(SET,JSON.parse(localStorage.getItem('smeta-set')||'{}'))}catch
 if(!CURS[SET.cur])SET.cur='RUB';
 const CUR=()=>CURS[SET.cur];const CS=()=>CUR().s;
 const UL=u=>SET.units==='m2'?({'м.кв.':'м²','м.п.':'пм'}[u]||u):u;
-const APP_VERSION='2.22.1',APP_DATE='13 декабря 2026';
+const APP_VERSION='2.22.2',APP_DATE='13 декабря 2026';
 function hx(h){const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]}
 function hmix(a,b,k){const A=hx(a),B=hx(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')}
 function isDark(){return SET.theme==='dark'||(SET.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)}
@@ -1034,10 +1035,12 @@ function drawRooms(){
   $('rooms').replaceChildren(...(ids.length?ids.map(i=>{
     const w=segIdx(i).filter(k=>cur.rows[k].name||cur.rows[k].qty||cur.rows[k].price).length;
     const miss=segIdx(i).filter(k=>{const r=cur.rows[k];return r.name&&(!(qty(r)>0)||!(calc(r.price)>0))}).length;
-    return el('button',{className:'card-btn',onclick:()=>go('room',i)},
+    const card=el('button',{className:'card-btn',onclick:()=>go('room',i)},
       el('span',{className:'cb-text'},el('b',{textContent:i<0?'Без помещения':cur.rows[i].name||'Помещение без названия'}),el('small',{className:miss?'warnTxt':'',textContent:(w?w+' '+plural(w,['работа','работы','работ']):'Работ пока нет')+(miss?' · не заполнено: '+miss:'')})),
-      el('span',{className:'cb-end'},el('b',{textContent:money(roomTotal(i))}),chev()))
+      el('span',{className:'cb-end'},el('b',{textContent:money(roomTotal(i))}),chev()));
+    return i<0?card:swipeWrap(card,()=>copyRoomAt(i),()=>delRoomAt(i),'')
   }):[el('div',{className:'emptybox'},el('b',{textContent:'Помещений пока нет'}),el('span',{textContent:'Выбери помещение ниже: Санузел, Кухня и другие. Потом добавь в него работы.'}))]));
+  if(!FINE)swHint('smeta-hint-rooms',$('rooms').querySelector('.swipe'));
 }
 function tween(n,to){const from=n._to;n._to=to;cancelAnimationFrame(n._r);
   const re=/^(\d(?:[\d\u00a0\u202f\s.,]*\d)?)(.*)$/s,a=re.exec(to||''),b=from&&re.exec(from);
@@ -1290,7 +1293,7 @@ function drawPicker(){
       cur.rows.splice(cur.rows.indexOf(row),1);drawRows();drawTotals();save();drawPicker()};
     const box=el('div',{className:'item'},btn);
     if(row){
-      const qi=el('input',{value:row.qty,placeholder:UL(row.unit),enterKeyHint:'next'});qi.dataset.qty=name;qi.setAttribute('aria-label','Количество: '+p.name);
+      const qi=el('input',{value:row.qty,placeholder:UL(row.unit),inputMode:'decimal',enterKeyHint:'next'});qi.dataset.qty=name;qi.setAttribute('aria-label','Количество: '+p.name);
       qi.classList.toggle('bad',Number.isNaN(calc(row.qty)));
       qi.oninput=()=>{row.qty=qi.value;qi.classList.toggle('bad',Number.isNaN(calc(row.qty)));drawRows();drawTotals();save()};
       qi.onkeydown=ev=>{if(ev.key!=='Enter')return;const all=[...$('items').querySelectorAll('input')],next=all[all.indexOf(qi)+1];next?next.focus():qi.blur()};
@@ -1352,11 +1355,12 @@ $('tplq').oninput=drawTplPick;
 $('tpldone').onclick=()=>{$('tplpick').hidden=true;tplEdit=null;if(R.screen==='templates')drawTemplates();drawTplChips()};
 $('tplpick').querySelector('.shade').onclick=$('tpldone').onclick;
 $('roomname').oninput=()=>{cur.rows[R.room].name=$('roomname').value;refreshBar();save()};
-$('roomcopy').onclick=()=>{const k=R.room,n=1+segIdx(k).length,block=cur.rows.slice(k,k+n).map(r=>({...r}));
-  block[0].name=(block[0].name||'Помещение')+' (копия)';cur.rows.splice(k+n,0,...block);drawTotals();save();go('est');Shell.toast('Помещение продублировано')};
-$('roomdel').onclick=()=>{
-  const k=R.room,block=cur.rows.splice(k,1+segIdx(k).length);drawTotals();save();go('est');
-  Shell.toast('Помещение удалено',()=>{cur.rows.splice(k,0,...block);drawTotals();save()})};
+function copyRoomAt(k){const n=1+segIdx(k).length,block=cur.rows.slice(k,k+n).map(r=>({...r}));
+  block[0].name=(block[0].name||'Помещение')+' (копия)';cur.rows.splice(k+n,0,...block);drawTotals();save();Shell.toast('Помещение продублировано')}
+function delRoomAt(k){const block=cur.rows.splice(k,1+segIdx(k).length);drawTotals();save();
+  Shell.toast('Помещение удалено',()=>{cur.rows.splice(k,0,...block);drawTotals();save()})}
+$('roomcopy').onclick=()=>{copyRoomAt(R.room);go('est')};
+$('roomdel').onclick=()=>{const k=R.room;go('est');delRoomAt(k)};
 // размеры помещения: площади для подстановки
 const dimN=id=>{const v=calc($(id).value);return Number.isNaN(v)?0:v||0};
 const r2=v=>String(+v.toFixed(2)).replace('.',',');
