@@ -553,6 +553,36 @@ body:not(.heroin) #dock #dockSum{font-size:26px}
 #roomhero[hidden]{display:none}
 .card-btn:active,.box.tap:active{filter:brightness(.95)}
 .back-drag{will-change:transform}
+
+.minibtn{font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px;background:var(--soft);color:var(--acc);min-height:30px}
+.minibtn[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.minibtn:active{transform:scale(.96)}
+.sortrow{display:flex;justify-content:flex-end;margin-bottom:-4px}
+.sortrow:has(#roomsort[hidden]){display:none}
+body.client #mybox{display:none}
+#kbbar button.qc{flex:1;font-size:16px;font-weight:600;background:var(--card);border:1px solid var(--line);color:var(--fg);font-variant-numeric:tabular-nums}
+
+.hero{background:linear-gradient(135deg,var(--soft),var(--card) 72%)}
+.rico{flex:none;width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--acc);display:grid;place-items:center}
+.rico svg{width:22px;height:22px}
+.card-btn.hasico{justify-content:flex-start}
+.card-btn.hasico .cb-text{flex:1;min-width:0}
+.card-btn.hasico .cb-end{margin-left:auto}
+.flash{animation:sumflash .8s ease-out}
+@keyframes sumflash{0%{color:var(--acc);transform:scale(1.04)}100%{transform:scale(1)}}
+.hero #heroSum,.hero #roomSum{transform-origin:left center;display:inline-block}
+@media (prefers-reduced-motion:reduce){.flash{animation:none}}
+
+.paidchk{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;margin-left:8px}
+.cb-end{align-items:center}
+.sl{display:inline-flex;align-items:center;gap:12px}
+.sico{width:30px;height:30px;border-radius:9px;background:var(--soft);color:var(--acc);display:grid;place-items:center;flex:none}
+.sico svg{width:18px;height:18px}
+#dockBtn.work{position:relative;overflow:hidden;pointer-events:none}
+#dockBtn.work::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:btnsweep 1s ease-in-out infinite}
+@keyframes btnsweep{to{transform:translateX(100%)}}
+#tabs{box-shadow:0 14px 34px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.08)!important}
+@media (prefers-reduced-motion:reduce){#dockBtn.work::after{animation:none}}
 </style>
 <header id="bar"><div><button id="navbtn" aria-label="Назад" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><strong id="barTitle">Сметы</strong><span id="saved">Сохранено</span><button id="barAct" aria-label="Настройки" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button></div></header>
 <main id="smetaView">
@@ -565,7 +595,7 @@ body:not(.heroin) #dock #dockSum{font-size:26px}
   <p id="status">Загрузка…</p>
 </section>
 <section class="screen" data-screen="est" hidden>
-  <div id="esthero" class="hero"><div class="hl"><small>Итого</small><b id="heroSum"></b></div><div class="hr"><span id="heroBadge" class="badge"></span><small id="heroMeta"></small></div></div>
+  <div id="esthero" class="hero"><div class="hl"><small>Итого</small><b id="heroSum"></b></div><div class="hr"><span id="heroBadge" class="badge"></span><button type="button" id="clientbtn" class="minibtn" aria-pressed="false">Клиенту</button><small id="heroMeta"></small></div></div>
   <div class="box"><label>Название сметы<input id="title" placeholder="Например: Ванная, Иванов" autocomplete="off"></label></div>
   <details class="box" id="info"><summary><span id="infosum"></span></summary>
     <div class="row"><label>Договор №<input id="num"></label><label>от<input id="date" type="date"></label></div>
@@ -577,6 +607,7 @@ body:not(.heroin) #dock #dockSum{font-size:26px}
   <div class="chips" id="statuschips"></div>
   <p class="hint" id="statusnote"></p>
   <h2 class="sect">Помещения</h2>
+  <div class="sortrow"><button type="button" id="roomsort" class="minibtn" aria-pressed="false" hidden>По порядку</button></div>
   <div id="rooms" class="stack"></div>
   <div class="box" id="roomsbox"><strong>Добавить помещение</strong><div class="chips" id="roomchips"></div>
     <div id="tplwrap" hidden><strong>Из шаблона</strong><div class="chips" id="tplchips"></div></div></div>
@@ -661,6 +692,9 @@ body:not(.heroin) #dock #dockSum{font-size:26px}
   <button class="card-btn" id="onbagain"><span class="cb-text"><b>Показать подсказки</b><small>Короткое знакомство с приложением</small></span><span>›</span></button>
   <p class="sect">Жесты</p>
   <div class="group"><ul class="news"><li>Свайп вправо по карточке: копия, влево: удалить (сметы, помещения, работы, расходы)</li><li>Свайп от левого края экрана: назад</li></ul></div>
+    <li><b>2.27.1</b> — галочка у оплаченных смет; блик на кнопке при подготовке PDF; значки в настройках; мягкая тень панели вкладок.</li>
+    <li><b>2.27.0</b> — новые цвета «Индиго», «Бордо», «Песок»; мягкий градиент в итоговой карточке; значки у помещений; подсветка суммы при изменении.</li>
+    <li><b>2.26.0</b> — кнопка «Клиенту» (прячет «Для себя»); сортировка помещений по сумме; быстрые значения количества над клавиатурой.</li>
   <p class="sect">Что нового</p>
     <li><b>2.25.1</b> — веб-версия на Android: полосы браузера нейтральные, без цвета оформления.</li>
     <li><b>2.25.0</b> — нижняя полоса Android в цвет оформления; пробелы в больших числах при вводе; итог по помещению сверху; свайп «назад» следует за пальцем.</li>
@@ -818,8 +852,10 @@ try{Object.assign(SET,JSON.parse(localStorage.getItem('smeta-set')||'{}'))}catch
 if(!CURS[SET.cur])SET.cur='RUB';
 const CUR=()=>CURS[SET.cur];const CS=()=>CUR().s;
 const UL=u=>SET.units==='m2'?({'м.кв.':'м²','м.п.':'пм'}[u]||u):u;
-const APP_VERSION='2.25.2',APP_DATE='14 декабря 2026';
+const APP_VERSION='2.27.1',APP_DATE='14 декабря 2026';
 function hx(h){const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]}
+function qtyHist(n){try{return(JSON.parse(localStorage.getItem('smeta-qh')||'{}')[String(n).trim().toLowerCase()]||[]).slice(0,3)}catch{return[]}}
+function qtyRemember(n,v){try{const k=String(n||'').trim().toLowerCase(),c=String(v||'').trim();if(!k||!(calc(c)>0))return;const H=JSON.parse(localStorage.getItem('smeta-qh')||'{}'),a=(H[k]||[]).filter(x=>x!==c);a.unshift(c);H[k]=a.slice(0,3);const ks=Object.keys(H);if(ks.length>200)delete H[ks[0]];localStorage.setItem('smeta-qh',JSON.stringify(H))}catch{}}
 function fmtNum(v){const m=/^([\d\s]*)([.,]\d*)?$/.exec(v);if(!m)return v;const d=m[1].replace(/\s/g,'');if(d.length<4)return d+(m[2]||'');return d.replace(/\B(?=(\d{3})+$)/g,' ')+(m[2]||'')}
 function liveFmt(inp){const v=inp.value,c=inp.selectionStart??v.length,n=(v.slice(0,c).match(/[\d.,]/g)||[]).length,f=fmtNum(v);if(f===v)return;inp.value=f;let k=0,pos=0;if(n){for(;pos<f.length&&k<n;pos++)if(/[\d.,]/.test(f[pos]))k++}try{inp.setSelectionRange(pos,pos)}catch{}}
 function hmix(a,b,k){const A=hx(a),B=hx(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')}
@@ -942,6 +978,7 @@ function go(screen,room){window.__noTween=performance.now()+350;
   if(R.screen==='prices'&&screen!=='prices')prunePrices();
   if(screen==='backup')setTimeout(drawSafe,0);
   if(R.screen==='templates'&&screen!=='templates')pruneTpl();
+  if(screen==='list')document.body.classList.remove('client');
   if(screen==='list'&&(R.screen==='est'||R.screen==='room'))pruneEmpty();
   if(screen==='list'||screen==='est'){const l=$(screen==='list'?'estlist':'rooms');if(l){l.classList.add('cascade');clearTimeout(l._ct);l._ct=setTimeout(()=>l.classList.remove('cascade'),1000)}}
   histSync(depthOf(screen));
@@ -1081,14 +1118,17 @@ function push(e,ok){
   chain=chain.then(()=>col.doc(e.id).set(data)).then(()=>$('status').textContent='Сохранено',()=>$('status').textContent='Не удалось сохранить в облаке. Проверьте интернет и измените любое поле');
 }
 function el(tag,props,...kids){const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n}
+const RI={bath:'<path d="M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM7 12V6a2 2 0 0 1 4 0M6 19l-1 2M18 19l1 2"/>',kitchen:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M8 6h.01M12 6h.01M8 13h8v5H8z"/>',door:'<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M4 21h16M14 12h.01"/>',bed:'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5M7 11h.01"/>',room:'<path d="M4 20V9l8-5 8 5v11zM10 20v-6h4v6"/>',none:'<path d="M5 12h14"/>'};
+function roomIcon(n){n=(n||'').toLowerCase();const k=/ванн|санузел|туалет|душ|с\/у/.test(n)?'bath':/кухн/.test(n)?'kitchen':/коридор|прихож|холл|тамбур/.test(n)?'door':/спальн|детск|гостин|комнат/.test(n)?'bed':'room';
+  const d=document.createElement('span');d.className='rico';d.setAttribute('aria-hidden','true');d.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+RI[k]+'</svg>';return d}
 function drawRooms(){
   if(typeof drawTplChips==='function')drawTplChips();
-  const ids=[];if(cur.rows.length&&!cur.rows[0].sec)ids.push(-1);cur.rows.forEach((r,i)=>{if(r.sec)ids.push(i)});
+  const ids=[];if(cur.rows.length&&!cur.rows[0].sec)ids.push(-1);cur.rows.forEach((r,i)=>{if(r.sec)ids.push(i)});{const n=ids.filter(i=>i>=0).length;$('roomsort').hidden=n<3;if(roomSort&&n>=3){const h=ids[0]<0?[-1]:[],b=ids.filter(i=>i>=0).sort((a,c)=>roomTotal(c)-roomTotal(a));ids.length=0;ids.push(...h,...b)}}
   $('rooms').replaceChildren(...(ids.length?ids.map(i=>{
     const w=segIdx(i).filter(k=>cur.rows[k].name||cur.rows[k].qty||cur.rows[k].price).length;
     const miss=segIdx(i).filter(k=>{const r=cur.rows[k];return r.name&&(!(qty(r)>0)||!(calc(r.price)>0))}).length;
-    const card=el('button',{className:'card-btn',onclick:()=>go('room',i)},
-      el('span',{className:'cb-text'},el('b',{textContent:i<0?'Без помещения':cur.rows[i].name||'Помещение без названия'}),el('small',{className:miss?'warnTxt':'',textContent:(w?w+' '+plural(w,['работа','работы','работ']):'Работ пока нет')+(miss?' · не заполнено: '+miss:'')})),
+    const card=el('button',{className:'card-btn hasico',onclick:()=>go('room',i)},
+      roomIcon(i<0?'':cur.rows[i].name),el('span',{className:'cb-text'},el('b',{textContent:i<0?'Без помещения':cur.rows[i].name||'Помещение без названия'}),el('small',{className:miss?'warnTxt':'',textContent:(w?w+' '+plural(w,['работа','работы','работ']):'Работ пока нет')+(miss?' · не заполнено: '+miss:'')})),
       el('span',{className:'cb-end'},el('b',{textContent:money(roomTotal(i))}),chev()));
     return i<0?card:swipeWrap(card,()=>copyRoomAt(i),()=>delRoomAt(i),'')
   }):[el('div',{className:'emptybox'},el('b',{textContent:'Помещений пока нет'}),el('span',{textContent:'Выбери помещение ниже: Санузел, Кухня и другие. Потом добавь в него работы.'}))]));
@@ -1099,6 +1139,7 @@ function tween(n,to){const from=n._to;n._to=to;cancelAnimationFrame(n._r);
   if(!a||!b||from===to||n.offsetParent===null||performance.now()<(window.__noTween||0)||matchMedia('(prefers-reduced-motion:reduce)').matches){n.textContent=to;return}
   const num=t=>parseFloat(t.replace(/[\s\u00a0\u202f]/g,'').replace(',','.')),v0=num(b[1]),v1=num(a[1]);
   if(!isFinite(v0)||!isFinite(v1)){n.textContent=to;return}
+  n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash');
   const dec=(a[1].split(',')[1]||'').trim().length,t0=performance.now(),D=420;
   const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3),v=v0+(v1-v0)*e;
     n.textContent=k<1?v.toLocaleString('ru-RU',{minimumFractionDigits:dec,maximumFractionDigits:dec})+a[2]:to;if(k<1)n._r=requestAnimationFrame(step)};
@@ -1164,6 +1205,7 @@ function drawRows(){
     const field=(label,key,props)=>{const inp=el(key==='name'?'textarea':'input',{id:key+i,value:key==='name'?r[key]:fmtNum(String(r[key]??'')),...props});
       inp.oninput=()=>{if(key==='qty')delete r.auto;if(key!=='name')liveFmt(inp);r[key]=inp.value;if(key==='name')fitTa(inp);if(key!=='name')inp.classList.toggle('bad',Number.isNaN(calc(inp.value)));upd();drawTotals();save()};
       if(key!=='name')inp.classList.toggle('bad',Number.isNaN(calc(r[key])));
+      if(key==='qty')inp.addEventListener('change',()=>qtyRemember(r.name,inp.value));
       return el('label',{},el('span',{textContent:label}),inp)};
     const unit=el('select',{id:'unit'+i},...UNITS.map(u=>el('option',{value:u,textContent:UL(u)})));
     unit.value=r.unit;unit.onchange=()=>{r.unit=unit.value;upd();save()};
@@ -1205,7 +1247,7 @@ function drawList(){
       el('span',{className:'cb-text'},el('b',{textContent:e.client||e.title||e.address||'Без имени'}),
         el('small',{textContent:[e.client&&e.title&&e.title!==e.client&&e.title,e.client&&e.address,e.num&&'№'+e.num,ruDate(e.date),e.kind].filter(Boolean).join(' · ')}),
         el('span',{className:'badge b'+STAT.indexOf(st)+(late?' late':''),textContent:late?'Без ответа '+d+' дн.':st})),
-      el('span',{className:'cb-end'},el('b',{textContent:money(t?t[1]:0)}),chev()));
+      el('span',{className:'cb-end'},el('b',{textContent:money(t?t[1]:0)}),...(st==='Оплачена'?[el('i',{className:'paidchk','aria-label':'Оплачено',textContent:'✓'})]:[]),chev()));
     return swipeWrap(card,()=>{flush();show(e);$('copy').onclick()},()=>{flush();show(e);$('remove').onclick()},'')}):[all.length?el('div',{className:'emptybox'},el('b',{textContent:'Ничего не найдено'}),el('span',{textContent:'Попробуй другое слово или сбрось фильтр.'}),el('button',{textContent:'Сбросить',onclick:()=>{F.q='';F.st='';$('estsearch').value='';drawList()}})):el('div',{className:'emptybox'},el('b',{textContent:'Смет пока нет'}),el('span',{textContent:'Создай первую смету: добавь помещение и работы, PDF получится сам.'}),el('button',{className:'main',textContent:'+ Новая смета',onclick:()=>newEstimate()}))]));
   {const tot=e=>{const t=totals(e).find(r=>r[0]==='Итого');return t?t[1]:0},by=n=>all.filter(e=>(e.status||'Черновик')===n),sum=a=>a.reduce((x,e)=>x+tot(e),0);
     const T=[['Черновики',by('Черновик').length+'','Черновик'],['Ждут ответа',by('Отправлена').length+' · '+money(sum(by('Отправлена'))),'Отправлена'],['К оплате',money(sum(by('Согласована'))),'Согласована']];
@@ -1490,7 +1532,7 @@ const filled=()=>cur.rows.filter(r=>r.sec||r.name||r.qty||r.price)
 function invalid(){return filled().some(r=>!r.sec&&(Number.isNaN(calc(r.qty))||Number.isNaN(calc(r.price))))||['discount','advance'].some(f=>Number.isNaN(calc(cur[f]||'')))}
 // страницы A4: светлый вид, крупные строки, числа по правому краю
 const dec=k=>(k/100).toLocaleString('ru-RU',{minimumFractionDigits:k%100?2:0,maximumFractionDigits:2});
-const THEMES=[['#2f52e0','soft','Синяя'],['#1f8a5b','soft','Зелёная'],['#0e7c86','soft','Бирюзовая'],['#c4572b','soft','Терракота'],['#3d4455','soft','Графит'],['#2f52e0','strict','Строгая синяя'],['#3d4455','strict','Строгая серая']];
+const THEMES=[['#2f52e0','soft','Синяя'],['#1f8a5b','soft','Зелёная'],['#0e7c86','soft','Бирюзовая'],['#c4572b','soft','Терракота'],['#3d4455','soft','Графит'],['#4c3fb8','soft','Индиго'],['#9b2c4a','soft','Бордо'],['#9a7436','soft','Песок'],['#2f52e0','strict','Строгая синяя'],['#3d4455','strict','Строгая серая']];
 const mixW=(h,k)=>{const n=parseInt(h.slice(1),16),f=v=>Math.round(255-(255-v)*k).toString(16).padStart(2,'0');return '#'+f(n>>16)+f((n>>8)&255)+f(n&255)};
 const STRICT=()=>SET.pdfStyle==='strict',ST=r=>STRICT()?Math.min(r||0,8):(r||0);
 const pdfPal=()=>{const B=/^#[0-9a-f]{6}$/i.test(SET.pdfAcc)?SET.pdfAcc:'#2f52e0',st=STRICT();return{INK:'#121c4e',BLUE:B,TINT:mixW(B,st?.06:.09),ZEBRA:st?'#ffffff':mixW(B,.04),LINE:mixW(B,st?.3:.2),MUTE:'#4c547a'}};
@@ -1779,7 +1821,7 @@ function makePdf(canvases){
 const BAD='Проверьте поля с красной рамкой: там ошибка в числе.';
 const estPdf=async(kind)=>{
   if(invalid()){$('msg').textContent=BAD;return}
-  const busy=el('div',{className:'busy',role:'status'},el('i'),el('span',{textContent:kind==='jpg'?'Готовлю картинку…':'Готовлю PDF…'}));document.body.append(busy);
+  const busy=el('div',{className:'busy',role:'status'},el('i'),el('span',{textContent:kind==='jpg'?'Готовлю картинку…':'Готовлю PDF…'}));document.body.append(busy);$('dockBtn').classList.add('work');
   await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));
   try{
   const list=kind==='phone'||kind==='jpg'?pagesMobile():pages();
@@ -1796,7 +1838,7 @@ const estPdf=async(kind)=>{
   const o=el('div',{className:'pv'},el('div',{className:'pv-bar'},el('button',{textContent:'Править',onclick:()=>o.remove()}),el('button',{className:'main',textContent:kind==='jpg'?'Сохранить картинку':'Сохранить PDF',onclick:save})),el('div',{className:'pv-total'},el('span',{textContent:lt[0]}),el('b',{textContent:money(lt[1])})),
     ...(zero?[el('p',{className:'hint warnTxt',textContent:'Есть строки с суммой 0: проверь количество и цену.'})]:[]),...imgs);
   document.body.append(o);o.scrollTop=0;
-  }finally{busy.remove()}
+  }finally{busy.remove();$('dockBtn').classList.remove('work')}
 };
 $('text').onclick=async()=>{
   if(invalid()){$('msg').textContent=BAD;return}
@@ -2011,6 +2053,13 @@ async function start(){
   $('status').textContent=col?'Сметы сохраняются в вашем аккаунте':cloudFail?'Нет связи с облаком, пока сохраняю на этом телефоне':'Сметы сохраняются на этом телефоне';
 }
 start();
+
+$('clientbtn').onclick=()=>{const on=document.body.classList.toggle('client');$('clientbtn').setAttribute('aria-pressed',on);$('clientbtn').textContent=on?'Показать всё':'Клиенту';if(on)Shell.toast('Расходы и прибыль скрыты');try{hap('tick')}catch{}};
+let roomSort=false;
+$('roomsort').onclick=()=>{roomSort=!roomSort;$('roomsort').setAttribute('aria-pressed',roomSort);$('roomsort').textContent=roomSort?'По сумме':'По порядку';drawRooms()};
+
+{const I={setCur:'<circle cx="12" cy="12" r="9"/><path d="M9 9h5a2 2 0 0 1 0 4H9m0-4v8m-1-2h5"/>',setCity:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',setUnits:'<path d="M4 17L17 4l3 3L7 20zM9 12l2 2M12 9l2 2"/>',setLang:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',setHap:'<rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/>',setMark:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 16V9l4 5 4-5v7"/>'};
+  Object.keys(I).forEach(id=>{try{const l=$(id).parentNode,t=l.firstChild;if(!t||t.nodeType!==3)return;const w=document.createElement('span');w.className='sl';w.innerHTML='<i class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+I[id]+'</svg></i>';w.append(id==='setUnits'?'Единицы':t.textContent);l.replaceChild(w,t)}catch{}})}
 </script>
 <script>
 
@@ -2047,7 +2096,10 @@ addEventListener('popstate',()=>{
   bar.replaceChildren(el('button',{className:'nav',textContent:'‹','aria-label':'Предыдущее поле',onpointerdown:ev=>{ev.preventDefault();step(-1)}}),el('button',{className:'nav',textContent:'›','aria-label':'Следующее поле',onpointerdown:ev=>{ev.preventDefault();step(1)}}));
   addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('input')&&RX.test(e.target.id||'')){e.preventDefault();cu=e.target;step(e.shiftKey?-1:1)}});
   const pos=()=>{const v=window.visualViewport;bar.style.bottom=v?Math.max(0,innerHeight-v.height-v.offsetTop)+'px':'0'};
-  addEventListener('focusin',e=>{if(e.target.id&&RX.test(e.target.id)){cu=e.target;bar.hidden=false;pos()}});
+  const chips=()=>{bar.querySelectorAll('.qc').forEach(b=>b.remove());const m=/^qty(\d+)$/.exec(cu.id||'');if(!m)return;
+    const r=cur.rows[+m[1]],h=r&&r.name?qtyHist(r.name):[];const last=bar.lastElementChild;
+    h.forEach(v=>bar.insertBefore(el('button',{className:'qc',textContent:v,'aria-label':'Подставить '+v,onpointerdown:ev=>{ev.preventDefault();cu.value=fmtNum(v);cu.dispatchEvent(new Event('input',{bubbles:true}));hap&&hap('tick');step(1)}}),last))};
+  addEventListener('focusin',e=>{if(e.target.id&&RX.test(e.target.id)){cu=e.target;chips();bar.hidden=false;pos()}});
   addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!RX.test(a.id||'')){bar.hidden=true;cu=null}},80));
   if(window.visualViewport)visualViewport.addEventListener('resize',pos)})();
 initSettings();
