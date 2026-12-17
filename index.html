@@ -365,7 +365,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 :root{--ease:cubic-bezier(.22,1,.36,1)}
 button{transition:transform .16s var(--ease),filter .16s,background-color .22s,color .22s,box-shadow .22s}
 button:active{filter:brightness(.92);transform:scale(.96)}
-.card-btn:active,.box.tap:active{transform:scale(.985)}
+.box.tap:active{transform:scale(.985)}
 #tabs button:active{transform:scale(.92)}
 .screen:not([hidden]){animation:slide .32s var(--ease)}
 @keyframes sheetUp{from{transform:translateY(100%)}}
@@ -573,7 +573,7 @@ body.client #mybox{display:none}
 .hero #heroSum,.hero #roomSum{transform-origin:left center;display:inline-block}
 @media (prefers-reduced-motion:reduce){.flash{animation:none}}
 
-.paidchk{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;margin-left:8px}
+.paidchk-off{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;margin-left:8px}
 .cb-end{align-items:center}
 .sl{display:inline-flex;align-items:center;gap:12px}
 .sico{width:30px;height:30px;border-radius:9px;background:var(--soft);color:var(--acc);display:grid;place-items:center;flex:none}
@@ -583,10 +583,27 @@ body.client #mybox{display:none}
 @keyframes btnsweep{to{transform:translateX(100%)}}
 #tabs{box-shadow:0 14px 34px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.08)!important}
 @media (prefers-reduced-motion:reduce){#dockBtn.work::after{animation:none}}
+
+.festive{font-size:13.5px;font-weight:600;color:var(--acc);background:var(--soft);border-radius:14px;padding:9px 14px}
+.tiles{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.tiles i{position:absolute;top:-24px;width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.08);animation:tilefall 1.6s cubic-bezier(.3,.6,.5,1) forwards}
+@keyframes tilefall{to{transform:translateY(105vh) rotate(var(--r))}}
+.lvl{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff}
+.lvlb{position:relative;width:240px;height:52px;border-radius:26px;background:#d8b73a;display:grid;place-items:center;box-shadow:inset 0 2px 6px rgba(0,0,0,.3)}
+.lvlb span{position:absolute;left:50%;top:8px;bottom:8px;width:34px;margin-left:-17px;border:2px solid rgba(0,0,0,.45);border-radius:20px}
+.lvlb i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.85);transition:transform .08s;position:relative;z-index:1}
+.lvl.ok .lvlb{background:#4cae5d}
+@media (prefers-reduced-motion:reduce){.tiles{display:none}}
+
+.card-btn,.minibtn,#dockBtn,.th,.tile{transition:scale .24s cubic-bezier(.3,.9,.3,1.1),transform .2s,filter .15s,border-color .2s}
+.pressing{scale:.9775;transition:scale .45s cubic-bezier(.1,.75,.2,1)!important}
+.card-btn:active{filter:brightness(.95)}
+@media (prefers-reduced-motion:reduce){.pressing{scale:1}}
 </style>
 <header id="bar"><div><button id="navbtn" aria-label="Назад" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><strong id="barTitle">Сметы</strong><span id="saved">Сохранено</span><button id="barAct" aria-label="Настройки" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button></div></header>
 <main id="smetaView">
 <section class="screen" data-screen="list">
+  <div id="festive" class="festive" hidden></div>
   <div id="sumstrip" class="sumstrip" hidden></div>
   <input id="estsearch" type="search" placeholder="Поиск по заказчику или адресу" autocomplete="off">
   <div class="chips" id="estfilter"></div>
@@ -691,6 +708,8 @@ body.client #mybox{display:none}
   <button class="card-btn" id="errsend"><span class="cb-text"><b>Отчёт об ошибках</b><small id="errsm">Ошибок не было</small></span><span>›</span></button>
   <button class="card-btn" id="onbagain"><span class="cb-text"><b>Показать подсказки</b><small>Короткое знакомство с приложением</small></span><span>›</span></button>
   <p class="sect">Жесты</p>
+    <li><b>2.29.0</b> — нажатие «вдавливается» тем сильнее, чем дольше держишь; смета и помещение раскрываются из нажатой карточки.</li>
+    <li><b>2.28.0</b> — пасхалки: 7 тапов по логотипу, уровень (долгое нажатие на версию), новогодняя надпись, весёлые тексты пустого списка. Убрана зелёная галочка у оплаченных.</li>
   <div class="group"><ul class="news"><li>Свайп вправо по карточке: копия, влево: удалить (сметы, помещения, работы, расходы)</li><li>Свайп от левого края экрана: назад</li></ul></div>
     <li><b>2.27.1</b> — галочка у оплаченных смет; блик на кнопке при подготовке PDF; значки в настройках; мягкая тень панели вкладок.</li>
     <li><b>2.27.0</b> — новые цвета «Индиго», «Бордо», «Песок»; мягкий градиент в итоговой карточке; значки у помещений; подсветка суммы при изменении.</li>
@@ -852,7 +871,7 @@ try{Object.assign(SET,JSON.parse(localStorage.getItem('smeta-set')||'{}'))}catch
 if(!CURS[SET.cur])SET.cur='RUB';
 const CUR=()=>CURS[SET.cur];const CS=()=>CUR().s;
 const UL=u=>SET.units==='m2'?({'м.кв.':'м²','м.п.':'пм'}[u]||u):u;
-const APP_VERSION='2.27.1',APP_DATE='14 декабря 2026';
+const APP_VERSION='2.29.1',APP_DATE='14 декабря 2026';
 function hx(h){const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]}
 function qtyHist(n){try{return(JSON.parse(localStorage.getItem('smeta-qh')||'{}')[String(n).trim().toLowerCase()]||[]).slice(0,3)}catch{return[]}}
 function qtyRemember(n,v){try{const k=String(n||'').trim().toLowerCase(),c=String(v||'').trim();if(!k||!(calc(c)>0))return;const H=JSON.parse(localStorage.getItem('smeta-qh')||'{}'),a=(H[k]||[]).filter(x=>x!==c);a.unshift(c);H[k]=a.slice(0,3);const ks=Object.keys(H);if(ks.length>200)delete H[ks[0]];localStorage.setItem('smeta-qh',JSON.stringify(H))}catch{}}
@@ -1127,7 +1146,7 @@ function drawRooms(){
   $('rooms').replaceChildren(...(ids.length?ids.map(i=>{
     const w=segIdx(i).filter(k=>cur.rows[k].name||cur.rows[k].qty||cur.rows[k].price).length;
     const miss=segIdx(i).filter(k=>{const r=cur.rows[k];return r.name&&(!(qty(r)>0)||!(calc(r.price)>0))}).length;
-    const card=el('button',{className:'card-btn hasico',onclick:()=>go('room',i)},
+    const card=el('button',{className:'card-btn hasico',onclick:()=>{const rc=card.getBoundingClientRect();go('room',i);openFrom(rc)}},
       roomIcon(i<0?'':cur.rows[i].name),el('span',{className:'cb-text'},el('b',{textContent:i<0?'Без помещения':cur.rows[i].name||'Помещение без названия'}),el('small',{className:miss?'warnTxt':'',textContent:(w?w+' '+plural(w,['работа','работы','работ']):'Работ пока нет')+(miss?' · не заполнено: '+miss:'')})),
       el('span',{className:'cb-end'},el('b',{textContent:money(roomTotal(i))}),chev()));
     return i<0?card:swipeWrap(card,()=>copyRoomAt(i),()=>delRoomAt(i),'')
@@ -1236,19 +1255,24 @@ function drawStatus(){
   const d=daysSince(cur.sent);
   $('statusnote').textContent=cur.status==='Отправлена'&&cur.sent?'Отправлена '+ruDate(cur.sent)+(d>=3?'. Без ответа '+d+' дн.: самое время напомнить заказчику.':''):'';
 }
-function drawList(){
+const EMPTY=['Смет пока нет','Пора что-нибудь выложить','Заказчик уже ждёт','Ровно по уровню: пусто'];
+function festive(){const d=new Date(),m=d.getMonth(),n=d.getDate(),f=(m===11&&n>=25)||(m===0&&n<=10),e=$('festive');if(!e)return;e.hidden=!f;if(f)e.textContent='❄ '+(SET.name||'Мавлон')+', с наступающим! Лёгких объектов'+(m===0?' в новом году':'')}
+function openFrom(r){try{if(!r||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const sc=document.querySelector('.screen:not([hidden])');if(!sc)return;const b=sc.getBoundingClientRect(),m=v=>Math.max(0,Math.round(v)),
+  from='inset('+m(r.top-b.top)+'px '+m(b.right-r.right)+'px '+m(b.bottom-r.bottom)+'px '+m(r.left-b.left)+'px round 18px)';
+  sc.animate([{clipPath:from,opacity:.6},{clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'})}catch{}}
+function drawList(){try{festive()}catch{}
   try{drawBanner()}catch{}
   const q=F.q.trim().toLowerCase();
   const items=all.filter(e=>(!F.st||(e.status||'Черновик')===F.st)&&(!q||((e.title||'')+' '+(e.client||'')+' '+(e.address||'')+' '+(e.num||'')).toLowerCase().includes(q)));
   $('estfilter').replaceChildren(...['',...STAT].map(s=>{const b=el('button',{textContent:s||'Все',onclick:()=>{F.st=s;drawList()}});b.setAttribute('aria-pressed',s===F.st);return b}));slideInd($('estfilter'),'[aria-pressed="true"]');
   $('estlist').replaceChildren(...(items.length?items.map(e=>{
     const t=totals(e).find(r=>r[0]==='Итого'),st=e.status||'Черновик',d=daysSince(e.sent),late=st==='Отправлена'&&d>=3;
-    const card=el('button',{className:'card-btn st'+STAT.indexOf(st)+(late?' stlate':'')+(e.id===cur.id?' cur':''),onclick:()=>{if(card.parentNode.classList.contains('open')){card.parentNode.classList.remove('open');card.style.transform='';return}flush();show(e);go('est')}},
+    const card=el('button',{className:'card-btn st'+STAT.indexOf(st)+(late?' stlate':'')+(e.id===cur.id?' cur':''),onclick:()=>{if(card.parentNode.classList.contains('open')){card.parentNode.classList.remove('open');card.style.transform='';return}const rc=card.getBoundingClientRect();flush();show(e);go('est');openFrom(rc)}},
       el('span',{className:'cb-text'},el('b',{textContent:e.client||e.title||e.address||'Без имени'}),
         el('small',{textContent:[e.client&&e.title&&e.title!==e.client&&e.title,e.client&&e.address,e.num&&'№'+e.num,ruDate(e.date),e.kind].filter(Boolean).join(' · ')}),
         el('span',{className:'badge b'+STAT.indexOf(st)+(late?' late':''),textContent:late?'Без ответа '+d+' дн.':st})),
-      el('span',{className:'cb-end'},el('b',{textContent:money(t?t[1]:0)}),...(st==='Оплачена'?[el('i',{className:'paidchk','aria-label':'Оплачено',textContent:'✓'})]:[]),chev()));
-    return swipeWrap(card,()=>{flush();show(e);$('copy').onclick()},()=>{flush();show(e);$('remove').onclick()},'')}):[all.length?el('div',{className:'emptybox'},el('b',{textContent:'Ничего не найдено'}),el('span',{textContent:'Попробуй другое слово или сбрось фильтр.'}),el('button',{textContent:'Сбросить',onclick:()=>{F.q='';F.st='';$('estsearch').value='';drawList()}})):el('div',{className:'emptybox'},el('b',{textContent:'Смет пока нет'}),el('span',{textContent:'Создай первую смету: добавь помещение и работы, PDF получится сам.'}),el('button',{className:'main',textContent:'+ Новая смета',onclick:()=>newEstimate()}))]));
+      el('span',{className:'cb-end'},el('b',{textContent:money(t?t[1]:0)}),chev()));
+    return swipeWrap(card,()=>{flush();show(e);$('copy').onclick()},()=>{flush();show(e);$('remove').onclick()},'')}):[all.length?el('div',{className:'emptybox'},el('b',{textContent:'Ничего не найдено'}),el('span',{textContent:'Попробуй другое слово или сбрось фильтр.'}),el('button',{textContent:'Сбросить',onclick:()=>{F.q='';F.st='';$('estsearch').value='';drawList()}})):el('div',{className:'emptybox'},el('b',{textContent:EMPTY[Math.floor(Math.random()*EMPTY.length)]}),el('span',{textContent:'Создай первую смету: добавь помещение и работы, PDF получится сам.'}),el('button',{className:'main',textContent:'+ Новая смета',onclick:()=>newEstimate()}))]));
   {const tot=e=>{const t=totals(e).find(r=>r[0]==='Итого');return t?t[1]:0},by=n=>all.filter(e=>(e.status||'Черновик')===n),sum=a=>a.reduce((x,e)=>x+tot(e),0);
     const T=[['Черновики',by('Черновик').length+'','Черновик'],['Ждут ответа',by('Отправлена').length+' · '+money(sum(by('Отправлена'))),'Отправлена'],['К оплате',money(sum(by('Согласована'))),'Согласована']];
     $('sumstrip').hidden=!all.length;
@@ -2060,6 +2084,19 @@ $('roomsort').onclick=()=>{roomSort=!roomSort;$('roomsort').setAttribute('aria-p
 
 {const I={setCur:'<circle cx="12" cy="12" r="9"/><path d="M9 9h5a2 2 0 0 1 0 4H9m0-4v8m-1-2h5"/>',setCity:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',setUnits:'<path d="M4 17L17 4l3 3L7 20zM9 12l2 2M12 9l2 2"/>',setLang:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',setHap:'<rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/>',setMark:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 16V9l4 5 4-5v7"/>'};
   Object.keys(I).forEach(id=>{try{const l=$(id).parentNode,t=l.firstChild;if(!t||t.nodeType!==3)return;const w=document.createElement('span');w.className='sl';w.innerHTML='<i class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+I[id]+'</svg></i>';w.append(id==='setUnits'?'Единицы':t.textContent);l.replaceChild(w,t)}catch{}})}
+
+{let n=0,t;const lg=document.querySelector('.about .logo');if(lg)lg.addEventListener('click',()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,2000);if(n>=7){n=0;tiles();Shell.toast('Мастер сметы. Плитка легла ровно');try{hap('ok')}catch{}}});
+  function tiles(){const c=document.createElement('div');c.className='tiles';c.setAttribute('aria-hidden','true');const cs=['--acc','--soft','--ok'];for(let i=0;i<42;i++){const q=document.createElement('i');q.style.cssText='left:'+Math.random()*100+'%;background:var('+cs[i%3]+');animation-delay:'+Math.random()*.5+'s;--r:'+Math.round(Math.random()*360)+'deg';c.append(q)}document.body.append(c);setTimeout(()=>c.remove(),2200)}
+  const v=$('aboutVer');let lp;const lvl=async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch{}
+    const o=document.createElement('div');o.className='lvl';o.innerHTML='<div class="lvlb"><i></i><span></span></div><small>Уровень. Тапни, чтобы закрыть</small>';document.body.append(o);const bub=o.querySelector('i');
+    const h=e=>{const g=Math.max(-20,Math.min(20,e.gamma||0));bub.style.transform='translateX('+g*3+'px)';o.classList.toggle('ok',Math.abs(g)<1.2)};addEventListener('deviceorientation',h);
+    o.onclick=()=>{removeEventListener('deviceorientation',h);o.remove()}};
+  if(v){v.addEventListener('pointerdown',()=>{lp=setTimeout(lvl,700)});['pointerup','pointerleave','pointercancel'].forEach(k=>v.addEventListener(k,()=>clearTimeout(lp)))}}
+
+{const SEL='.card-btn,.minibtn,#dockBtn,.th,#tabs button,.tile';let cur0=null;
+  const up=()=>{if(cur0){cur0.classList.remove('pressing');cur0=null}};
+  addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest(SEL);if(!t||t.disabled)return;up();cur0=t;t.classList.add('pressing')},{passive:true});
+  ['pointerup','pointercancel','pointerleave','dragstart','scroll'].forEach(k=>addEventListener(k,up,{passive:true,capture:true}))}
 </script>
 <script>
 
