@@ -559,7 +559,6 @@ body:not(.heroin) #dock #dockSum{font-size:26px}
 .minibtn:active{transform:scale(.96)}
 .sortrow{display:flex;justify-content:flex-end;margin-bottom:-4px}
 .sortrow:has(#roomsort[hidden]){display:none}
-body.client #mybox{display:none}
 #kbbar button.qc{flex:1;font-size:16px;font-weight:600;background:var(--card);border:1px solid var(--line);color:var(--fg);font-variant-numeric:tabular-nums}
 
 .hero{background:linear-gradient(135deg,var(--soft),var(--card) 72%)}
@@ -638,8 +637,15 @@ a.minibtn[hidden]{display:none}
 #esthero .hr,#roomhero .hr{flex-direction:row!important;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;flex:1;min-width:0}
 #esthero .hl,#roomhero .hl{flex:none}#heroSum,#roomSum{white-space:nowrap}
 #esthero .hr>small,#roomhero .hr>small{order:9;flex-basis:100%;text-align:right}
+
+#roomnav{display:none;gap:8px;flex:none}
+body.inroom #roomnav{display:flex}
+body.inroom #barAct{margin-left:0}
+#roomnav button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--acc)}
+#roomnav button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#roomnav button:disabled{opacity:.35}
 </style>
-<header id="bar"><div><button id="navbtn" aria-label="Назад" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><strong id="barTitle">Сметы</strong><span id="saved">Сохранено</span><button id="barAct" aria-label="Настройки" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button></div></header>
+<header id="bar"><div><button id="navbtn" aria-label="Назад" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><strong id="barTitle">Сметы</strong><span id="saved">Сохранено</span><span id="roomnav"><button type="button" id="rprev" aria-label="Предыдущее помещение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="rnext" aria-label="Следующее помещение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span><button id="barAct" aria-label="Настройки" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button></div></header>
 <main id="smetaView">
 <section class="screen" data-screen="list">
   <div id="festive" class="festive" hidden></div>
@@ -651,7 +657,7 @@ a.minibtn[hidden]{display:none}
   <p id="status">Загрузка…</p>
 </section>
 <section class="screen" data-screen="est" hidden>
-  <div id="esthero" class="hero"><div class="hl"><small>Итого</small><b id="heroSum"></b></div><div class="hr"><span id="heroBadge" class="badge"></span><a id="callbtn" class="minibtn" hidden>Позвонить</a><a id="smsbtn" class="minibtn" hidden>SMS</a><button type="button" id="clientbtn" class="minibtn" aria-pressed="false">Клиенту</button><small id="heroMeta"></small></div></div>
+  <div id="esthero" class="hero"><div class="hl"><small>Итого</small><b id="heroSum"></b></div><div class="hr"><span id="heroBadge" class="badge"></span><a id="callbtn" class="minibtn" hidden>Позвонить</a><a id="smsbtn" class="minibtn" hidden>SMS</a><small id="heroMeta"></small></div></div>
   <div class="box"><label>Название сметы<input id="title" placeholder="Например: Ванная, Иванов" autocomplete="off"></label></div>
   <details class="box" id="info"><summary><span id="infosum"></span></summary>
     <div class="row"><label>Договор №<input id="num"></label><label>от<input id="date" type="date"></label></div>
@@ -747,7 +753,7 @@ a.minibtn[hidden]{display:none}
   <div class="about"><div class="logo">М</div><h2>Моя смета</h2><small class="hint" id="aboutVer"></small></div>
   <div class="group" id="aboutKv"></div>
   <button class="card-btn" id="errsend"><span class="cb-text"><b>Отчёт об ошибках</b><small id="errsm">Ошибок не было</small></span><span>›</span></button>
-    <li><b>2.32.0</b> — округление итога; скидка в % или ₽; «Позвонить / SMS» заказчику; сумма в заголовке помещения в PDF; готовые фразы под сметой; «Материал заказчика»; свайп от краёв между помещениями; копирование и перенос работ в другое помещение; вибрация в APK.</li>
+    <li><b>2.32.0</b> — округление итога; скидка в % или ₽; «Позвонить / SMS» заказчику; сумма в заголовке помещения в PDF; готовые фразы под сметой; «Материал заказчика»; стрелки между помещениями в шапке; копирование и перенос работ в другое помещение; вибрация в APK.</li>
   <button class="card-btn" id="onbagain"><span class="cb-text"><b>Показать подсказки</b><small>Короткое знакомство с приложением</small></span><span>›</span></button>
   <p class="sect">Жесты</p>
     <li><b>2.31.2</b> — переходы, окна и раскрытие стали чуть медленнее и мягче.</li>
@@ -755,7 +761,7 @@ a.minibtn[hidden]{display:none}
     <li><b>2.30.0</b> — окна закрываются жестом вниз; название помещения закрепляется при прокрутке; заголовок сжимается; чисто чёрная тёмная тема; раскрытие из карточки в выездах.</li>
     <li><b>2.29.0</b> — нажатие «вдавливается» тем сильнее, чем дольше держишь; смета и помещение раскрываются из нажатой карточки.</li>
     <li><b>2.28.0</b> — пасхалки: 7 тапов по логотипу, уровень (долгое нажатие на версию), новогодняя надпись, весёлые тексты пустого списка. Убрана зелёная галочка у оплаченных.</li>
-  <div class="group"><ul class="news"><li>Свайп вправо по карточке: копия, влево: удалить (сметы, помещения, работы, расходы)</li><li>Свайп от левого края экрана: назад</li><li>В помещении: длинный свайп от левого края: прошлое помещение, от правого края: следующее</li></ul></div>
+  <div class="group"><ul class="news"><li>Свайп вправо по карточке: копия, влево: удалить (сметы, помещения, работы, расходы)</li><li>Свайп от левого края экрана: назад</li></li></ul></div>
     <li><b>2.27.1</b> — галочка у оплаченных смет; блик на кнопке при подготовке PDF; значки в настройках; мягкая тень панели вкладок.</li>
     <li><b>2.27.0</b> — новые цвета «Индиго», «Бордо», «Песок»; мягкий градиент в итоговой карточке; значки у помещений; подсветка суммы при изменении.</li>
     <li><b>2.26.0</b> — кнопка «Клиенту» (прячет «Для себя»); сортировка помещений по сумме; быстрые значения количества над клавиатурой.</li>
@@ -837,7 +843,6 @@ a.minibtn[hidden]{display:none}
   <button id="pdfJpg">Длинная картинка (JPG)<small>одно изображение, удобно отправить в мессенджер</small></button>
   <button id="pdfXls">Таблица Excel (.xlsx)<small>с формулами, можно править в Excel</small></button></div></div>
 <div id="themesheet" hidden><div class="shade"></div><div class="sheet"><strong>Оформление</strong><small class="hint">Тема</small><div class="chips" id="modeChips"></div><div class="chips"><button id="blackChip" aria-pressed="false">Чисто чёрный фон (тёмная тема)</button></div><small class="hint">Цвет и вид: меняет приложение и смету. Листай вбок.</small><div class="themes" id="themes"></div><button class="main" id="themeDone">Готово</button></div></div>
-<div id="movesheet" hidden><div class="shade"></div><div class="sheet"><strong>В другое помещение</strong><div id="moveMode" class="chips"></div><div id="moveList" class="stack"></div></div></div>
 <div id="footsheet" hidden><div class="shade"></div><div class="sheet"><strong>Текст внизу смет</strong><small class="hint">Подставляется во все новые сметы. В старых смет не меняется.</small><textarea id="setFoot" rows="5" placeholder="Например: цены действительны 14 дней"></textarea><div id="footchips" class="phr"></div><button class="main" id="footDone">Готово</button></div></div>
 <div id="tplpick" hidden><div class="shade"></div><div class="sheet"><strong id="tpltitle">Работы в шаблоне</strong><input id="tplq" type="search" placeholder="Найти работу в расценках" autocomplete="off" aria-label="Найти работу в расценках"><div id="tplitems" class="tplitems"></div><button class="main" id="tpldone">Готово</button></div></div>
 <div id="kbbar" hidden></div>
@@ -863,7 +868,7 @@ function slideInd(c,sel,n=0){if(!c)return;const a=c.querySelector(sel);let i=c.q
   i.getBoundingClientRect();i.style.transition='';i.style.transform='translateX('+x+'px)';i.style.width=w+'px';_ind.set(c,{x,w,h:a.offsetHeight,y:a.offsetTop})}
 const slideAll=()=>{slideInd(_g('estfilter'),'[aria-pressed="true"]');slideInd(_g('statuschips'),'[aria-pressed="true"]');slideInd(_g('tabs').firstElementChild,'[aria-current="true"]:not(.tabadd)')};
 addEventListener('resize',()=>{[_g('estfilter'),_g('statuschips'),_g('tabs').firstElementChild].forEach(c=>c&&_ind.delete(c));slideAll()});
-['pdfsheet','themesheet','footsheet','tplpick','movesheet'].forEach(id=>{const n=_g(id),d=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'hidden');let tm;
+['pdfsheet','themesheet','footsheet','tplpick'].forEach(id=>{const n=_g(id),d=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'hidden');let tm;
   n.setAttribute('role','dialog');n.setAttribute('aria-modal','true');const sh=n.querySelector('.sheet');if(sh)sh.tabIndex=-1;
   Object.defineProperty(n,'hidden',{get(){return d.get.call(n)||n.classList.contains('closing')},
     set(v){clearTimeout(tm);if(v&&!d.get.call(n)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){n.classList.add('closing');tm=setTimeout(()=>{n.classList.remove('closing');d.set.call(n,true)},310)}else{const was=d.get.call(n);n.classList.remove('closing');d.set.call(n,!!v);if(!v&&was){n._prev=document.activeElement;requestAnimationFrame(()=>sh&&sh.focus({preventScroll:true}))}}
@@ -917,7 +922,7 @@ try{Object.assign(SET,JSON.parse(localStorage.getItem('smeta-set')||'{}'))}catch
 if(!CURS[SET.cur])SET.cur='RUB';
 const CUR=()=>CURS[SET.cur];const CS=()=>CUR().s;
 const UL=u=>SET.units==='m2'?({'м.кв.':'м²','м.п.':'пм'}[u]||u):u;
-const APP_VERSION='2.32.1',APP_DATE='14 декабря 2026';
+const APP_VERSION='2.32.2',APP_DATE='14 декабря 2026';
 function hx(h){const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]}
 function qtyHist(n){try{return(JSON.parse(localStorage.getItem('smeta-qh')||'{}')[String(n).trim().toLowerCase()]||[]).slice(0,3)}catch{return[]}}
 function qtyRemember(n,v){try{const k=String(n||'').trim().toLowerCase(),c=String(v||'').trim();if(!k||!(calc(c)>0))return;const H=JSON.parse(localStorage.getItem('smeta-qh')||'{}'),a=(H[k]||[]).filter(x=>x!==c);a.unshift(c);H[k]=a.slice(0,3);const ks=Object.keys(H);if(ks.length>200)delete H[ks[0]];localStorage.setItem('smeta-qh',JSON.stringify(H))}catch{}}
@@ -1049,7 +1054,7 @@ function go(screen,room){window.__noTween=performance.now()+350;
   if(R.screen==='prices'&&screen!=='prices')prunePrices();
   if(screen==='backup')setTimeout(drawSafe,0);
   if(R.screen==='templates'&&screen!=='templates')pruneTpl();
-  if(screen==='list')document.body.classList.remove('client');
+  document.body.classList.toggle('inroom',screen==='room');
   if(screen==='list'&&(R.screen==='est'||R.screen==='room'))pruneEmpty();
   if(screen==='list'||screen==='est'){const l=$(screen==='list'?'estlist':'rooms');if(l){l.classList.add('cascade');clearTimeout(l._ct);l._ct=setTimeout(()=>l.classList.remove('cascade'),1000)}}
   histSync(depthOf(screen));
@@ -1219,7 +1224,8 @@ function tween(n,to){const from=n._to;n._to=to;cancelAnimationFrame(n._r);
 function drawHero(){const t=totals(cur).find(r=>r[0]==='Итого'),st=cur.status||'Черновик',rooms=cur.rows.filter(r=>r.sec).length,w=cur.rows.filter(r=>!r.sec&&(r.name||r.qty||r.price)).length;
   tween($('heroSum'),money(t?t[1]:0));const b=$('heroBadge');b.className='badge b'+STAT.indexOf(st);b.textContent=st;
   $('heroMeta').textContent=(rooms?rooms+' '+plural(rooms,['помещение','помещения','помещений']):'Без помещений')+' · '+(w?w+' '+plural(w,['работа','работы','работ']):'работ нет')}
-function drawRoomHero(){if($('roomhero').hidden||R.room<0)return;const i=R.room,w=segIdx(i).filter(k=>cur.rows[k].name||cur.rows[k].qty||cur.rows[k].price).length;$('roomSum').textContent=money(roomTotal(i));$('roomMeta').textContent=w?w+' '+plural(w,['работа','работы','работ']):'работ нет'}
+function drawRoomHero(){try{drawRoomNav()}catch{}
+  if($('roomhero').hidden||R.room<0)return;const i=R.room,w=segIdx(i).filter(k=>cur.rows[k].name||cur.rows[k].qty||cur.rows[k].price).length;$('roomSum').textContent=money(roomTotal(i));$('roomMeta').textContent=w?w+' '+plural(w,['работа','работы','работ']):'работ нет'}
 function drawTotals(){try{drawCall()}catch{}
   drawRooms();try{drawRoomHero()}catch{}try{drawHero()}catch{}
   $('totals').replaceChildren(...totals(cur).map(([k,v])=>el('div',{className:'sum'+(/Итого|Остаток/.test(k)?' big':'')},el('span',{textContent:k}),el('span',{textContent:money(v)}))));
@@ -1309,11 +1315,9 @@ function drawRows(){
     const head=el('div',{className:'whead',role:'button',tabIndex:0,onclick:toggle,onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}}},grip,el('span',{className:'wt'},hb,hs),hm,el('i',{className:'wchev','aria-hidden':'true',textContent:'›'}));
     head.setAttribute('aria-expanded',String(open));
     const upd0=upd;
-    upd=()=>{upd0();hb.textContent=num+'. '+(r.name&&r.name.trim()?r.name.trim():'Без названия');const q=String(r.qty||'').trim(),pr=String(r.price||'').trim();hs.textContent=(q||pr?(q||'?')+' '+UL(r.unit)+' × '+(pr?fmtNum(pr):'?'):'Не заполнено')+(r.own?' · материал заказчика':'');hm.textContent=money(line(r))};
+    upd=()=>{upd0();hb.textContent=num+'. '+(r.name&&r.name.trim()?r.name.trim():'Без названия');const q=String(r.qty||'').trim(),pr=String(r.price||'').trim();hs.textContent=q||pr?(q||'?')+' '+UL(r.unit)+' × '+(pr?fmtNum(pr):'?'):'Не заполнено';hm.textContent=money(line(r))};
     box.classList.add(open?'wo':'wc');
-    const own=el('button',{type:'button',className:'minibtn',textContent:'Материал заказчика','aria-pressed':String(!!r.own),onclick:()=>{r.own=!r.own;if(!r.own)delete r.own;save();drawRows()}});
-    const mv=el('button',{type:'button',className:'minibtn',textContent:'В другое помещение',onclick:()=>openMove(i)});
-    if(open)box.append(head,name,nums,el('div',{className:'sum'},FINE?inlineBtns(act.copy,act.del):el('span'),out),el('div',{className:'wtools'},own,mv),keep);else box.append(head);
+    if(open)box.append(head,name,nums,el('div',{className:'sum'},FINE?inlineBtns(act.copy,act.del):el('span'),out),keep);else box.append(head);
     upd();const node=FINE?box:swipeWrap(box,act.copy,act.del);
     grip.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
     grip.addEventListener('click',e=>e.stopPropagation());
@@ -1722,7 +1726,7 @@ function pages(){
 
   head();
   let last='',n=0,odd=false;const rows=filled();
-  const lines=r=>{font(26);return wrap(short(r.name)+(r.own?' (материал заказчика)':''),NAMEW)};
+  const lines=r=>{font(26);return wrap(short(r.name),NAMEW)};
   const rowH=r=>lines(r).length*31+18;
   const lastWork=rows.length-1;
   rows.forEach((r,i)=>{
@@ -1812,7 +1816,7 @@ function pagesMobile(){
   const rows=filled();let last='',n=0,odd=false;
   rows.forEach((r,i)=>{
     if(r.sec){last='';odd=false;need(150);y+=16;font(46,true);wrap(r.name,CW-40).forEach(s=>{text(s,MID,y+46,INK,'center');y+=56});font(32,true);text(dec(headSum(rows,i))+' '+CS(),MID,y+30,BLUE,'center');y+=40;rect(MID-50,y+2,100,6,BLUE,3);y+=34;return}
-    font(36);const ls=wrap(short(r.name)+(r.own?' (материал заказчика)':''),CW-44),h=ls.length*46+76,end=!!roomName(rows,i)&&isEnd(rows,i),cat=catOf(r.name)!==last;
+    font(36);const ls=wrap(short(r.name),CW-44),h=ls.length*46+76,end=!!roomName(rows,i)&&isEnd(rows,i),cat=catOf(r.name)!==last;
     const broke=need(h+(cat?46:0)+(end?96:0));
     if(cat||broke){last=catOf(r.name);odd=false;font(26,true);text(last.toUpperCase(),M+8,y+30,BLUE);y+=46}
     if(odd)rect(M,y,CW,h,ZEBRA);odd=!odd;
@@ -2160,7 +2164,6 @@ async function start(){
 }
 start();
 
-$('clientbtn').onclick=()=>{const on=document.body.classList.toggle('client');$('clientbtn').setAttribute('aria-pressed',on);$('clientbtn').textContent=on?'Показать всё':'Клиенту';if(on)Shell.toast('Расходы и прибыль скрыты');try{hap('tick')}catch{}};
 let roomSort=false;
 $('roomsort').onclick=()=>{roomSort=!roomSort;$('roomsort').setAttribute('aria-pressed',roomSort);$('roomsort').textContent=roomSort?'По сумме':'По порядку';drawRooms()};
 
@@ -2182,18 +2185,10 @@ $('roomsort').onclick=()=>{roomSort=!roomSort;$('roomsort').setAttribute('aria-p
 
 {const sync=()=>document.body.classList.toggle('scrolled',scrollY>24);addEventListener('scroll',sync,{passive:true});sync();}
 
+function stepRoom(d){const l=roomList(),k=l.indexOf(R.room),n=l[k+d];if(n===undefined)return;hap('tick');go('room',n)}
+function drawRoomNav(){const l=roomList(),k=l.indexOf(R.room);$('rprev').disabled=k<=0;$('rnext').disabled=k<0||k>=l.length-1}
+$('rprev').onclick=()=>stepRoom(-1);$('rnext').onclick=()=>stepRoom(1);
 function roomList(){const a=[];cur.rows.forEach((r,i)=>{if(r.sec)a.push(i)});return a}
-let moveFrom=-1,moveMode='copy';
-function openMove(i){moveFrom=i;drawMove();$('movesheet').hidden=false}
-function drawMove(){const l=roomList().filter(k=>k!==R.room);
-  $('moveMode').replaceChildren(...[['copy','Копировать'],['move','Перенести']].map(([m,t])=>el('button',{type:'button',className:'minibtn',textContent:t,'aria-pressed':String(moveMode===m),onclick:()=>{moveMode=m;drawMove()}})));
-  $('moveList').replaceChildren(...(l.length?l.map(k=>el('button',{type:'button',className:'card-btn',onclick:()=>doMove(k)},el('span',{className:'cb-text'},el('b',{textContent:cur.rows[k].name||'Помещение без названия'})),el('span',{className:'cb-end'},chev()))):[el('p',{className:'hint',textContent:'Других помещений в смете нет.'})]))}
-function doMove(k){const r=cur.rows[moveFrom];if(!r)return;const c={...r};delete c.auto;
-  $('movesheet').hidden=true;
-  if(moveMode==='move'){cur.rows.splice(moveFrom,1);if(k>moveFrom)k--}
-  OPEN.delete(c);cur.rows.splice(k+1,0,c);drawRows();drawTotals();save();hap();
-  Shell.toast((moveMode==='move'?'Перенесено в «':'Скопировано в «')+(cur.rows[k].name||'Помещение')+'»')}
-$('movesheet').querySelector('.shade').onclick=()=>{$('movesheet').hidden=true};
 const PHR=['Цены действительны 14 дней','Материал заказчика','Предоплата 30%','Оплата по факту выполнения работ','Окончательная стоимость уточняется после замеров'];
 function phraseChips(box,ta){box.replaceChildren(...PHR.map(t=>el('button',{type:'button',className:'minibtn',textContent:t,onclick:()=>{const v=ta.value.trim();if(v.includes(t))return;ta.value=v?v+'\n'+t:t;ta.dispatchEvent(new Event('input',{bubbles:true}));hap('tick')}})))}
 phraseChips($('notechips'),$('note'));phraseChips($('footchips'),$('setFoot'));
@@ -2216,28 +2211,18 @@ addEventListener('popstate',()=>{
   if(hist.sync>0){hist.sync--;return}
   if(!$('footsheet').hidden||!$('themesheet').hidden||!$('pdfsheet').hidden||document.querySelector('.pv')||!$('picker').hidden){Shell.back();try{history.pushState({smeta:hist.d},'')}catch{}return}
   if(hist.d>0){hist.d--;Shell.popBack()}else{try{history.back()}catch{}}});
-(()=>{let x0=null,y0=0,sc=null,drag=false,side='L';
+(()=>{let x0=null,y0=0,sc=null,drag=false;
   const reset=()=>{if(sc){sc.style.transition='';sc.style.transform='';sc.style.opacity='';sc.classList.remove('back-drag')}sc=null;drag=false};
-  const sgn=()=>side==='R'?-1:1;
-  const blur=()=>{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()};
-  const near=d=>{if(R.screen!=='room')return false;const l=roomList(),k=l.indexOf(R.room);return l[k+d]!==undefined};
-  addEventListener('touchstart',e=>{const t=e.touches[0],one=e.touches.length===1,sub=document.body.classList.contains('sub');x0=null;
-    if(one&&t.clientX<=30&&sub){x0=t.clientX;side='L'}else if(one&&t.clientX>=innerWidth-30&&R.screen==='room'&&near(1)){x0=t.clientX;side='R'}
-    y0=t.clientY;drag=false;sc=null},{passive:true});
-  addEventListener('touchmove',e=>{if(x0===null)return;const t=e.touches[0],dx=(t.clientX-x0)*sgn(),dy=Math.abs(t.clientY-y0);
+  addEventListener('touchstart',e=>{const t=e.touches[0];x0=e.touches.length===1&&t.clientX<=30&&document.body.classList.contains('sub')?t.clientX:null;y0=t.clientY;drag=false;sc=null},{passive:true});
+  addEventListener('touchmove',e=>{if(x0===null)return;const t=e.touches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);
     if(!drag){if(dy>40&&dy>dx){x0=null;return}if(dx<12)return;sc=document.querySelector('.screen:not([hidden])');if(!sc){x0=null;return}drag=true;sc.classList.add('back-drag');sc.style.animation='none'}
-    sc.style.transition='none';sc.style.transform='translateX('+sgn()*Math.max(0,dx)+'px)';sc.style.opacity=String(Math.max(.4,1-dx/500))},{passive:true});
+    sc.style.transition='none';sc.style.transform='translateX('+Math.max(0,dx)+'px)';sc.style.opacity=String(Math.max(.4,1-dx/500))},{passive:true});
   addEventListener('touchcancel',()=>{x0=null;if(sc){sc.style.animation='';reset()}},{passive:true});
-  const enter=d=>{const n=document.querySelector('.screen:not([hidden])');try{n&&n.animate([{transform:'translateX('+(-d*38)+'%)',opacity:.3},{transform:'none',opacity:1}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'})}catch{}};
-  addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=(t.clientX-x0)*sgn(),dy=Math.abs(t.clientY-y0),sd=side;x0=null;
-    const big=dx>innerWidth*.4&&dy<90;
-    if(drag&&sc){const el0=sc;
-      if(big&&near(sd==='R'?1:-1)){const d=sd==='R'?1:-1;el0.style.transition='transform .16s ease-out,opacity .16s';el0.style.transform='translateX('+(-d*100)+'%)';el0.style.opacity='0';
-        setTimeout(()=>{blur();const l=roomList(),k=l.indexOf(R.room);try{hap('tick')}catch{}go('room',l[k+d]);el0.style.animation='';reset();enter(d)},160)}
-      else if(sd==='L'&&dx>80&&dy<70){el0.style.transition='transform .14s ease-out,opacity .14s';el0.style.transform='translateX(35%)';el0.style.opacity='0';
-        setTimeout(()=>{blur();Shell.back();el0.style.animation='';reset()},140)}
+  addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);x0=null;
+    if(drag&&sc){const el0=sc;if(dx>80&&dy<70){el0.style.transition='transform .14s ease-out,opacity .14s';el0.style.transform='translateX(35%)';el0.style.opacity='0';
+        setTimeout(()=>{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();Shell.back();el0.style.animation='';reset()},140)}
       else{el0.style.transition='transform .18s ease-out,opacity .18s';el0.style.transform='';el0.style.opacity='';setTimeout(()=>{el0.style.animation='';reset()},190)}return}
-    if(sd==='L'&&dx>70&&dy<70&&document.body.classList.contains('sub')){blur();Shell.back()}},{passive:true})})();
+    if(dx>70&&dy<70&&document.body.classList.contains('sub')){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();Shell.back()}},{passive:true})})();
 (()=>{const bar=document.getElementById('kbbar'),RX=/^(qty|price)\d+$|^(dl|dw|dh|dop)$/;let cu=null;
   const ins=v=>{if(!cu)return;const a=cu.selectionStart??cu.value.length,b=cu.selectionEnd??a;cu.value=cu.value.slice(0,a)+v+cu.value.slice(b);try{cu.setSelectionRange(a+1,a+1)}catch{}cu.dispatchEvent(new Event('input',{bubbles:true}))};
   const fields=()=>[...document.querySelectorAll('input')].filter(i=>RX.test(i.id||'')&&i.offsetParent);
