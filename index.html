@@ -34,7 +34,7 @@ body{overflow-x:clip;max-width:100vw;background:var(--bg);color:var(--fg);font:1
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 main{max-width:640px;margin:0 auto;padding-block:6px 200px;display:flex;flex-direction:column;gap:12px}
 .screen{display:flex;flex-direction:column;gap:12px}
-.screen:not([hidden]){animation:rise .18s ease-out}
+.screen:not([hidden]){animation:rise .28s ease-out}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .stack{display:flex;flex-direction:column;gap:12px}
@@ -162,7 +162,7 @@ body.typing #dock{display:none}
 #toast button{background:transparent;color:inherit;text-decoration:underline;min-height:0;padding:2px 4px;font-weight:700}
 #pdfsheet{position:fixed;inset:0;z-index:35;display:flex;align-items:flex-end;justify-content:center}
 #pdfsheet .shade{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:fade .15s}
-#pdfsheet .sheet{position:relative;width:min(640px,100%);background:var(--card);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;animation:rise .2s ease-out}
+#pdfsheet .sheet{position:relative;width:min(640px,100%);background:var(--card);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;animation:rise .3s ease-out}
 #pdfsheet strong{font-size:20px;margin:2px 4px 6px}
 #pdfsheet button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px 16px;text-align:left}
 #pdfsheet small{font-weight:400;font-size:13px;opacity:.85}
@@ -272,7 +272,7 @@ body:not(.sub) #saved{display:none}
 .del::after,.cpy::after{content:"";position:absolute;inset:-7px}
 
 /* v2.8: направленные переходы, крупные суммы, зоны нажатия */
-.screen:not([hidden]){animation:slide .22s cubic-bezier(.2,.8,.2,1)}
+.screen:not([hidden]){animation:slide .34s cubic-bezier(.2,.8,.2,1)}
 @keyframes slide{from{opacity:0;transform:translateX(var(--dx,0px)) translateY(var(--dy,8px))}}
 .cb-end b{font-size:18px;font-weight:800}
 #dock b{font-size:22px;font-weight:800}
@@ -294,12 +294,12 @@ body:not(.sub) #saved{display:none}
 
 #footsheet,#tplpick{position:fixed;inset:0;z-index:35;display:flex;align-items:flex-end;justify-content:center}
 #footsheet .shade,#tplpick .shade{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:fade .15s}
-#footsheet .sheet,#tplpick .sheet{position:relative;width:min(640px,100%);background:var(--card);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;animation:rise .2s ease-out}
+#footsheet .sheet,#tplpick .sheet{position:relative;width:min(640px,100%);background:var(--card);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;animation:rise .3s ease-out}
 #footsheet strong,#tplpick strong{font-size:20px;margin:2px 4px 0}
 #footsheet textarea{min-height:120px;resize:none;font-size:17px}
 #themesheet{position:fixed;inset:0;z-index:35;display:flex;align-items:flex-end;justify-content:center}
 #themesheet .shade{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:fade .15s}
-#themesheet .sheet{position:relative;width:min(640px,100%);background:var(--card);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;animation:rise .2s ease-out}
+#themesheet .sheet{position:relative;width:min(640px,100%);background:var(--card);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;animation:rise .3s ease-out}
 #themesheet strong{font-size:20px;margin:2px 4px 0}
 #themesheet .themes{padding:6px 2px 8px;margin:0}
 .th{flex:0 0 calc((100% - 20px)/3)}
@@ -367,15 +367,15 @@ button{transition:transform .16s var(--ease),filter .16s,background-color .22s,c
 button:active{filter:brightness(.92);transform:scale(.96)}
 .box.tap:active{transform:scale(.985)}
 #tabs button:active{transform:scale(.92)}
-.screen:not([hidden]){animation:slide .32s var(--ease)}
+.screen:not([hidden]){animation:slide .38s var(--ease)}
 @keyframes sheetUp{from{transform:translateY(100%)}}
 @keyframes sheetDown{to{transform:translateY(100%)}}
 @keyframes shFade{from{opacity:0}}
 @keyframes shFadeOut{to{opacity:0}}
-#pdfsheet .sheet,#footsheet .sheet,#themesheet .sheet{animation:sheetUp .38s var(--ease)}
-#pdfsheet .shade,#footsheet .shade,#themesheet .shade{animation:shFade .3s ease-out}
-#pdfsheet.closing .sheet,#footsheet.closing .sheet,#themesheet.closing .sheet{animation:sheetDown .24s cubic-bezier(.4,0,1,1) forwards}
-#pdfsheet.closing .shade,#footsheet.closing .shade,#themesheet.closing .shade{animation:shFadeOut .24s ease-in forwards}
+#pdfsheet .sheet,#footsheet .sheet,#themesheet .sheet{animation:sheetUp .46s var(--ease)}
+#pdfsheet .shade,#footsheet .shade,#themesheet .shade{animation:shFade .38s ease-out}
+#pdfsheet.closing .sheet,#footsheet.closing .sheet,#themesheet.closing .sheet{animation:sheetDown .3s cubic-bezier(.4,0,1,1) forwards}
+#pdfsheet.closing .shade,#footsheet.closing .shade,#themesheet.closing .shade{animation:shFadeOut .3s ease-in forwards}
 #toast{transform:translate(-50%,18px) scale(.94);transition:opacity .25s,transform .5s cubic-bezier(.2,1.25,.4,1)}
 #toast.on{transform:translate(-50%,0) scale(1)}
 .hasind{position:relative}
@@ -471,7 +471,7 @@ details.box textarea{min-height:96px;line-height:1.35}
 .cascade>*:nth-child(2){animation-delay:.04s}.cascade>*:nth-child(3){animation-delay:.08s}.cascade>*:nth-child(4){animation-delay:.12s}
 .cascade>*:nth-child(5){animation-delay:.16s}.cascade>*:nth-child(6){animation-delay:.2s}.cascade>*:nth-child(n+7){animation-delay:.24s}
 details{interpolate-size:allow-keywords}
-details::details-content{height:0;overflow:clip;transition:height .36s var(--ease),content-visibility .36s allow-discrete}
+details::details-content{height:0;overflow:clip;transition:height .42s var(--ease),content-visibility .42s allow-discrete}
 details[open]::details-content{height:auto}
 details>summary svg,details>summary .chev{transition:transform .3s var(--ease)}
 details[open]>summary svg,details[open]>summary .chev{transform:rotate(180deg)}
@@ -629,6 +629,15 @@ body.scrolled #bar{box-shadow:0 1px 0 var(--line)}
 #rows>*{contain-intrinsic-size:auto 66px}
 
 #rows.stack{gap:6px}
+
+.phr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wtools{display:flex;flex-wrap:wrap;gap:8px}
+a.minibtn{display:inline-flex;align-items:center;text-decoration:none}
+a.minibtn[hidden]{display:none}
+.hr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#esthero .hr,#roomhero .hr{flex-direction:row!important;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;flex:1;min-width:0}
+#esthero .hl,#roomhero .hl{flex:none}#heroSum,#roomSum{white-space:nowrap}
+#esthero .hr>small,#roomhero .hr>small{order:9;flex-basis:100%;text-align:right}
 </style>
 <header id="bar"><div><button id="navbtn" aria-label="Назад" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><strong id="barTitle">Сметы</strong><span id="saved">Сохранено</span><button id="barAct" aria-label="Настройки" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button></div></header>
 <main id="smetaView">
@@ -642,7 +651,7 @@ body.scrolled #bar{box-shadow:0 1px 0 var(--line)}
   <p id="status">Загрузка…</p>
 </section>
 <section class="screen" data-screen="est" hidden>
-  <div id="esthero" class="hero"><div class="hl"><small>Итого</small><b id="heroSum"></b></div><div class="hr"><span id="heroBadge" class="badge"></span><button type="button" id="clientbtn" class="minibtn" aria-pressed="false">Клиенту</button><small id="heroMeta"></small></div></div>
+  <div id="esthero" class="hero"><div class="hl"><small>Итого</small><b id="heroSum"></b></div><div class="hr"><span id="heroBadge" class="badge"></span><a id="callbtn" class="minibtn" hidden>Позвонить</a><a id="smsbtn" class="minibtn" hidden>SMS</a><button type="button" id="clientbtn" class="minibtn" aria-pressed="false">Клиенту</button><small id="heroMeta"></small></div></div>
   <div class="box"><label>Название сметы<input id="title" placeholder="Например: Ванная, Иванов" autocomplete="off"></label></div>
   <details class="box" id="info"><summary><span id="infosum"></span></summary>
     <div class="row"><label>Договор №<input id="num"></label><label>от<input id="date" type="date"></label></div>
@@ -660,8 +669,10 @@ body.scrolled #bar{box-shadow:0 1px 0 var(--line)}
     <div id="tplwrap" hidden><strong>Из шаблона</strong><div class="chips" id="tplchips"></div></div></div>
   <h2 class="sect">Итог</h2>
   <div class="box">
-    <div class="row"><label>Скидка, %<input id="discount" inputmode="decimal"></label><label data-cs="Аванс">Аванс, ₽<input id="advance" inputmode="decimal"></label></div>
+    <label>Округлить итог<select id="rnd"><option value="">Не округлять</option><option value="100">До 100 ₽</option><option value="1000">До 1 000 ₽</option></select></label>
+    <div class="row"><label>Скидка<input id="discount" inputmode="decimal"></label><label>Единица<select id="dunit"><option value="">%</option><option value="r">₽</option></select></label><label data-cs="Аванс">Аванс, ₽<input id="advance" inputmode="decimal"></label></div>
     <label>Текст под сметой<textarea id="note" rows="3"></textarea></label>
+    <div id="notechips" class="phr"></div>
     <div id="totals" class="stack"></div>
   </div>
   <details class="box" id="mybox"><summary><b>Для себя: расходы и прибыль</b></summary>
@@ -736,13 +747,15 @@ body.scrolled #bar{box-shadow:0 1px 0 var(--line)}
   <div class="about"><div class="logo">М</div><h2>Моя смета</h2><small class="hint" id="aboutVer"></small></div>
   <div class="group" id="aboutKv"></div>
   <button class="card-btn" id="errsend"><span class="cb-text"><b>Отчёт об ошибках</b><small id="errsm">Ошибок не было</small></span><span>›</span></button>
+    <li><b>2.32.0</b> — округление итога; скидка в % или ₽; «Позвонить / SMS» заказчику; сумма в заголовке помещения в PDF; готовые фразы под сметой; «Материал заказчика»; свайп от краёв между помещениями; копирование и перенос работ в другое помещение; вибрация в APK.</li>
   <button class="card-btn" id="onbagain"><span class="cb-text"><b>Показать подсказки</b><small>Короткое знакомство с приложением</small></span><span>›</span></button>
   <p class="sect">Жесты</p>
+    <li><b>2.31.2</b> — переходы, окна и раскрытие стали чуть медленнее и мягче.</li>
     <li><b>2.31.0</b> — работы сворачиваются в одну строку; новые работы добавляются сверху; порядок меняется перетаскиванием за три полоски.</li>
     <li><b>2.30.0</b> — окна закрываются жестом вниз; название помещения закрепляется при прокрутке; заголовок сжимается; чисто чёрная тёмная тема; раскрытие из карточки в выездах.</li>
     <li><b>2.29.0</b> — нажатие «вдавливается» тем сильнее, чем дольше держишь; смета и помещение раскрываются из нажатой карточки.</li>
     <li><b>2.28.0</b> — пасхалки: 7 тапов по логотипу, уровень (долгое нажатие на версию), новогодняя надпись, весёлые тексты пустого списка. Убрана зелёная галочка у оплаченных.</li>
-  <div class="group"><ul class="news"><li>Свайп вправо по карточке: копия, влево: удалить (сметы, помещения, работы, расходы)</li><li>Свайп от левого края экрана: назад</li></ul></div>
+  <div class="group"><ul class="news"><li>Свайп вправо по карточке: копия, влево: удалить (сметы, помещения, работы, расходы)</li><li>Свайп от левого края экрана: назад</li><li>В помещении: длинный свайп от левого края: прошлое помещение, от правого края: следующее</li></ul></div>
     <li><b>2.27.1</b> — галочка у оплаченных смет; блик на кнопке при подготовке PDF; значки в настройках; мягкая тень панели вкладок.</li>
     <li><b>2.27.0</b> — новые цвета «Индиго», «Бордо», «Песок»; мягкий градиент в итоговой карточке; значки у помещений; подсветка суммы при изменении.</li>
     <li><b>2.26.0</b> — кнопка «Клиенту» (прячет «Для себя»); сортировка помещений по сумме; быстрые значения количества над клавиатурой.</li>
@@ -824,7 +837,8 @@ body.scrolled #bar{box-shadow:0 1px 0 var(--line)}
   <button id="pdfJpg">Длинная картинка (JPG)<small>одно изображение, удобно отправить в мессенджер</small></button>
   <button id="pdfXls">Таблица Excel (.xlsx)<small>с формулами, можно править в Excel</small></button></div></div>
 <div id="themesheet" hidden><div class="shade"></div><div class="sheet"><strong>Оформление</strong><small class="hint">Тема</small><div class="chips" id="modeChips"></div><div class="chips"><button id="blackChip" aria-pressed="false">Чисто чёрный фон (тёмная тема)</button></div><small class="hint">Цвет и вид: меняет приложение и смету. Листай вбок.</small><div class="themes" id="themes"></div><button class="main" id="themeDone">Готово</button></div></div>
-<div id="footsheet" hidden><div class="shade"></div><div class="sheet"><strong>Текст внизу смет</strong><small class="hint">Подставляется во все новые сметы. В старых смет не меняется.</small><textarea id="setFoot" rows="5" placeholder="Например: цены действительны 14 дней"></textarea><button class="main" id="footDone">Готово</button></div></div>
+<div id="movesheet" hidden><div class="shade"></div><div class="sheet"><strong>В другое помещение</strong><div id="moveMode" class="chips"></div><div id="moveList" class="stack"></div></div></div>
+<div id="footsheet" hidden><div class="shade"></div><div class="sheet"><strong>Текст внизу смет</strong><small class="hint">Подставляется во все новые сметы. В старых смет не меняется.</small><textarea id="setFoot" rows="5" placeholder="Например: цены действительны 14 дней"></textarea><div id="footchips" class="phr"></div><button class="main" id="footDone">Готово</button></div></div>
 <div id="tplpick" hidden><div class="shade"></div><div class="sheet"><strong id="tpltitle">Работы в шаблоне</strong><input id="tplq" type="search" placeholder="Найти работу в расценках" autocomplete="off" aria-label="Найти работу в расценках"><div id="tplitems" class="tplitems"></div><button class="main" id="tpldone">Готово</button></div></div>
 <div id="kbbar" hidden></div>
 <div id="onb" hidden role="dialog" aria-label="Знакомство с приложением"><div class="onbbox"><button class="onbskip" id="onbskip">Пропустить</button><div class="onbart" id="onbart"></div><h2 id="onbh"></h2><p id="onbp"></p><div class="onbdots" id="onbdots"></div><div class="onbbtns"><button class="main" id="onbnext">Дальше</button><button id="onbsample" hidden>Создать пример сметы</button></div></div></div>
@@ -849,10 +863,10 @@ function slideInd(c,sel,n=0){if(!c)return;const a=c.querySelector(sel);let i=c.q
   i.getBoundingClientRect();i.style.transition='';i.style.transform='translateX('+x+'px)';i.style.width=w+'px';_ind.set(c,{x,w,h:a.offsetHeight,y:a.offsetTop})}
 const slideAll=()=>{slideInd(_g('estfilter'),'[aria-pressed="true"]');slideInd(_g('statuschips'),'[aria-pressed="true"]');slideInd(_g('tabs').firstElementChild,'[aria-current="true"]:not(.tabadd)')};
 addEventListener('resize',()=>{[_g('estfilter'),_g('statuschips'),_g('tabs').firstElementChild].forEach(c=>c&&_ind.delete(c));slideAll()});
-['pdfsheet','themesheet','footsheet','tplpick'].forEach(id=>{const n=_g(id),d=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'hidden');let tm;
+['pdfsheet','themesheet','footsheet','tplpick','movesheet'].forEach(id=>{const n=_g(id),d=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'hidden');let tm;
   n.setAttribute('role','dialog');n.setAttribute('aria-modal','true');const sh=n.querySelector('.sheet');if(sh)sh.tabIndex=-1;
   Object.defineProperty(n,'hidden',{get(){return d.get.call(n)||n.classList.contains('closing')},
-    set(v){clearTimeout(tm);if(v&&!d.get.call(n)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){n.classList.add('closing');tm=setTimeout(()=>{n.classList.remove('closing');d.set.call(n,true)},240)}else{const was=d.get.call(n);n.classList.remove('closing');d.set.call(n,!!v);if(!v&&was){n._prev=document.activeElement;requestAnimationFrame(()=>sh&&sh.focus({preventScroll:true}))}}
+    set(v){clearTimeout(tm);if(v&&!d.get.call(n)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){n.classList.add('closing');tm=setTimeout(()=>{n.classList.remove('closing');d.set.call(n,true)},310)}else{const was=d.get.call(n);n.classList.remove('closing');d.set.call(n,!!v);if(!v&&was){n._prev=document.activeElement;requestAnimationFrame(()=>sh&&sh.focus({preventScroll:true}))}}
     if(v&&n._prev&&n._prev.focus){const pv=n._prev;n._prev=null;setTimeout(()=>{try{pv.focus({preventScroll:true})}catch{}},260)}}})});
 document.addEventListener('keydown',e=>{const o=['pdfsheet','themesheet','footsheet','tplpick'].map(i=>_g(i)).find(n=>!n.hidden);if(!o)return;
   if(e.key==='Escape'){e.preventDefault();Shell.back();return}
@@ -896,14 +910,14 @@ const Shell=(()=>{
 </script>
 <script>
 const $=id=>document.getElementById(id);
-const FIELDS=['num','date','kind','client','address','owner','master','max','site','phone','email','discount','advance','note','notes','title','cphone'];
+const FIELDS=['num','date','kind','client','address','owner','master','max','site','phone','email','discount','advance','note','notes','title','cphone','rnd','dunit'];
 const CURS={RUB:{s:'₽',n:'российский рубль',f:['рубль','рубля','рублей'],k:'коп.'},KZT:{s:'₸',n:'тенге',f:['тенге','тенге','тенге'],k:'тиын'},UZS:{s:'сум',n:'узбекский сум',f:['сум','сум','сум'],k:'тийин'},TJS:{s:'сом.',n:'сомони',f:['сомони','сомони','сомони'],k:'дирам'},BYN:{s:'Br',n:'белорусский рубль',f:['рубль','рубля','рублей'],k:'коп.'},USD:{s:'$',n:'доллар США',f:['доллар','доллара','долларов'],k:'ц.'},EUR:{s:'€',n:'евро',f:['евро','евро','евро'],k:'ц.'}};
 let SET={hap:3,cur:'RUB',city:'',units:'m2',theme:'auto',pdfAcc:'#2f52e0',pdfStyle:'soft',mark:'none',logo:'',foot:'',lastBackup:'',bkSnooze:''};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('smeta-set')||'{}'))}catch{}
 if(!CURS[SET.cur])SET.cur='RUB';
 const CUR=()=>CURS[SET.cur];const CS=()=>CUR().s;
 const UL=u=>SET.units==='m2'?({'м.кв.':'м²','м.п.':'пм'}[u]||u):u;
-const APP_VERSION='2.31.1',APP_DATE='14 декабря 2026';
+const APP_VERSION='2.32.1',APP_DATE='14 декабря 2026';
 function hx(h){const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]}
 function qtyHist(n){try{return(JSON.parse(localStorage.getItem('smeta-qh')||'{}')[String(n).trim().toLowerCase()]||[]).slice(0,3)}catch{return[]}}
 function qtyRemember(n,v){try{const k=String(n||'').trim().toLowerCase(),c=String(v||'').trim();if(!k||!(calc(c)>0))return;const H=JSON.parse(localStorage.getItem('smeta-qh')||'{}'),a=(H[k]||[]).filter(x=>x!==c);a.unshift(c);H[k]=a.slice(0,3);const ks=Object.keys(H);if(ks.length>200)delete H[ks[0]];localStorage.setItem('smeta-qh',JSON.stringify(H))}catch{}}
@@ -986,15 +1000,20 @@ const qty=r=>round(calc(r.qty)||0,1000);
 const line=r=>Math.round(Math.round(qty(r)*1000)*Math.round((calc(r.price)||0)*100)/1000); // копейки
 // индекс последней строки помещения и его сумма
 const isEnd=(rows,i)=>i+1>=rows.length||!!rows[i+1].sec;
+function headSum(rows,i){let s=0;for(let k=i+1;k<rows.length&&!rows[k].sec;k++)s+=line(rows[k]);return s}
 function roomSum(rows,i){let s=0;for(let k=i;k>=0&&!rows[k].sec;k--)s+=line(rows[k]);return s}
 const roomName=(rows,i)=>{for(let k=i;k>=0;k--)if(rows[k].sec)return rows[k].name;return''};
 function totals(e){
   const sub=e.rows.reduce((a,r)=>a+line(r),0);
-  const pct=Math.min(100,Math.max(0,calc(e.discount)||0));
-  const disc=Math.round(sub*pct/100), total=sub-disc, adv=Math.round((calc(e.advance)||0)*100);
+  const dv=String(e.discount||'').trim(),rub=e.dunit==='r'||/[₽рРrR]\s*$/.test(dv),dn=calc(dv.replace(/[₽рРrR]\s*$/,''))||0;
+  let disc,dl;
+  if(rub){disc=Math.min(sub,Math.max(0,Math.round(dn*100)));dl='Скидка'}
+  else{const pct=Math.min(100,Math.max(0,dn));disc=Math.round(sub*pct/100);dl='Скидка '+fmtQ(pct)+'%'}
+  const after=sub-disc,step=(+e.rnd||0)*100,total=step?Math.round(after/step)*step:after,rd=total-after,adv=Math.round((calc(e.advance)||0)*100);
   const out=[];
-  if(disc||adv)out.push(['Сумма работ',sub]);
-  if(disc)out.push(['Скидка '+fmtQ(pct)+'%',-disc]);
+  if(disc||adv||rd)out.push(['Сумма работ',sub]);
+  if(disc)out.push([dl,-disc]);
+  if(rd)out.push(['Округление',rd]);
   out.push(['Итого',total]);
   if(adv)out.push(['Аванс',-adv],['Остаток к оплате',total-adv]);
   return out;
@@ -1201,7 +1220,7 @@ function drawHero(){const t=totals(cur).find(r=>r[0]==='Итого'),st=cur.stat
   tween($('heroSum'),money(t?t[1]:0));const b=$('heroBadge');b.className='badge b'+STAT.indexOf(st);b.textContent=st;
   $('heroMeta').textContent=(rooms?rooms+' '+plural(rooms,['помещение','помещения','помещений']):'Без помещений')+' · '+(w?w+' '+plural(w,['работа','работы','работ']):'работ нет')}
 function drawRoomHero(){if($('roomhero').hidden||R.room<0)return;const i=R.room,w=segIdx(i).filter(k=>cur.rows[k].name||cur.rows[k].qty||cur.rows[k].price).length;$('roomSum').textContent=money(roomTotal(i));$('roomMeta').textContent=w?w+' '+plural(w,['работа','работы','работ']):'работ нет'}
-function drawTotals(){
+function drawTotals(){try{drawCall()}catch{}
   drawRooms();try{drawRoomHero()}catch{}try{drawHero()}catch{}
   $('totals').replaceChildren(...totals(cur).map(([k,v])=>el('div',{className:'sum'+(/Итого|Остаток/.test(k)?' big':'')},el('span',{textContent:k}),el('span',{textContent:money(v)}))));
   drawDock();if(mineUpd)mineUpd();
@@ -1229,7 +1248,7 @@ function doneMark(){hap();document.querySelectorAll('.okmark').forEach(n=>n.remo
 // тактильный отклик: уровень 0..5 из настроек (0 — выкл); 'tick' — на ступень легче для мелких нажатий
 const HAPMS=[0,5,9,14,20,28];
 const hap=(kind)=>{try{const L=Math.max(0,Math.min(5,+SET.hap||0));if(!L)return;const lv=kind==='tick'?Math.max(1,L-2):L;
-  if(window.AndroidSave&&AndroidSave.hapticLevel)AndroidSave.hapticLevel(lv);else if(window.AndroidSave&&AndroidSave.haptic)AndroidSave.haptic();else if(navigator.vibrate)navigator.vibrate(HAPMS[lv])}catch{}};
+  if(window.AndroidSave&&AndroidSave.vibe)AndroidSave.vibe(HAPMS[lv],lv);else if(window.AndroidSave&&AndroidSave.hapticLevel)AndroidSave.hapticLevel(lv);else if(window.AndroidSave&&AndroidSave.haptic)AndroidSave.haptic();else if(navigator.vibrate)navigator.vibrate(HAPMS[lv])}catch{}};
 addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tabs button,#estfilter button,#statuschips button,#modeChips button,#dockBtn,#tplq,.chips:not(#expchips) button');if(t)hap('tick')},true);
 addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#kbbar button'))hap('tick')},true);
 function swHint(key,wrap){if(!wrap)return;try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch{return}
@@ -1290,9 +1309,11 @@ function drawRows(){
     const head=el('div',{className:'whead',role:'button',tabIndex:0,onclick:toggle,onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}}},grip,el('span',{className:'wt'},hb,hs),hm,el('i',{className:'wchev','aria-hidden':'true',textContent:'›'}));
     head.setAttribute('aria-expanded',String(open));
     const upd0=upd;
-    upd=()=>{upd0();hb.textContent=num+'. '+(r.name&&r.name.trim()?r.name.trim():'Без названия');const q=String(r.qty||'').trim(),pr=String(r.price||'').trim();hs.textContent=q||pr?(q||'?')+' '+UL(r.unit)+' × '+(pr?fmtNum(pr):'?'):'Не заполнено';hm.textContent=money(line(r))};
+    upd=()=>{upd0();hb.textContent=num+'. '+(r.name&&r.name.trim()?r.name.trim():'Без названия');const q=String(r.qty||'').trim(),pr=String(r.price||'').trim();hs.textContent=(q||pr?(q||'?')+' '+UL(r.unit)+' × '+(pr?fmtNum(pr):'?'):'Не заполнено')+(r.own?' · материал заказчика':'');hm.textContent=money(line(r))};
     box.classList.add(open?'wo':'wc');
-    if(open)box.append(head,name,nums,el('div',{className:'sum'},FINE?inlineBtns(act.copy,act.del):el('span'),out),keep);else box.append(head);
+    const own=el('button',{type:'button',className:'minibtn',textContent:'Материал заказчика','aria-pressed':String(!!r.own),onclick:()=>{r.own=!r.own;if(!r.own)delete r.own;save();drawRows()}});
+    const mv=el('button',{type:'button',className:'minibtn',textContent:'В другое помещение',onclick:()=>openMove(i)});
+    if(open)box.append(head,name,nums,el('div',{className:'sum'},FINE?inlineBtns(act.copy,act.del):el('span'),out),el('div',{className:'wtools'},own,mv),keep);else box.append(head);
     upd();const node=FINE?box:swipeWrap(box,act.copy,act.del);
     grip.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
     grip.addEventListener('click',e=>e.stopPropagation());
@@ -1323,7 +1344,7 @@ const EMPTY=['Смет пока нет','Пора что-нибудь вылож
 function festive(){const d=new Date(),m=d.getMonth(),n=d.getDate(),f=(m===11&&n>=25)||(m===0&&n<=10),e=$('festive');if(!e)return;e.hidden=!f;if(f)e.textContent='❄ '+(SET.name||'Мавлон')+', с наступающим! Лёгких объектов'+(m===0?' в новом году':'')}
 function openFrom(r){try{if(!r||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const sc=document.querySelector('.screen:not([hidden])');if(!sc)return;const b=sc.getBoundingClientRect(),m=v=>Math.max(0,Math.round(v)),
   from='inset('+m(r.top-b.top)+'px '+m(b.right-r.right)+'px '+m(b.bottom-r.bottom)+'px '+m(r.left-b.left)+'px round 18px)';
-  sc.animate([{clipPath:from,opacity:.6},{clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'})}catch{}}
+  sc.animate([{clipPath:from,opacity:.6},{clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'})}catch{}}
 function drawList(){try{festive()}catch{}
   try{drawBanner()}catch{}
   const q=F.q.trim().toLowerCase();
@@ -1701,14 +1722,14 @@ function pages(){
 
   head();
   let last='',n=0,odd=false;const rows=filled();
-  const lines=r=>{font(26);return wrap(short(r.name),NAMEW)};
+  const lines=r=>{font(26);return wrap(short(r.name)+(r.own?' (материал заказчика)':''),NAMEW)};
   const rowH=r=>lines(r).length*31+18;
   const lastWork=rows.length-1;
   rows.forEach((r,i)=>{
     if(r.sec){last='';odd=false;
       // название помещения не остаётся внизу листа без работ
       {const nx=rows.slice(i+1,i+3).filter(a=>!a.sec),rh=nx.reduce((s,a)=>s+rowH(a),0),base=94+rh;need(base+(nx.includes(rows[lastWork])&&base+tail<BOTTOM-M-56?tail:0),true)}
-      y+=8;rect(M,y,CW,48,'#fff',8);font(28,true);text(r.name,MID,y+34,INK,'center',CW-40);rect(MID-40,y+44,80,4,BLUE,2);y+=52;return}
+      y+=8;rect(M,y,CW,48,'#fff',8);font(28,true);text(r.name,MID,y+34,INK,'center',CW-460);font(26,true);text(dec(headSum(rows,i)),SUM,y+34,BLUE,'right',200);font(28,true);rect(MID-40,y+44,80,4,BLUE,2);y+=52;return}
     const ls=lines(r),h=ls.length*31+18,end=!!roomName(rows,i)&&isEnd(rows,i),cat=catOf(r.name)!==last;
     // последняя работа помещения уходит на новый лист вместе с итогом
     let block=h+(cat?38:0)+(end?56:0);
@@ -1790,8 +1811,8 @@ function pagesMobile(){
   y+=14;
   const rows=filled();let last='',n=0,odd=false;
   rows.forEach((r,i)=>{
-    if(r.sec){last='';odd=false;need(150);y+=16;font(46,true);wrap(r.name,CW-40).forEach(s=>{text(s,MID,y+46,INK,'center');y+=56});rect(MID-50,y+2,100,6,BLUE,3);y+=34;return}
-    font(36);const ls=wrap(short(r.name),CW-44),h=ls.length*46+76,end=!!roomName(rows,i)&&isEnd(rows,i),cat=catOf(r.name)!==last;
+    if(r.sec){last='';odd=false;need(150);y+=16;font(46,true);wrap(r.name,CW-40).forEach(s=>{text(s,MID,y+46,INK,'center');y+=56});font(32,true);text(dec(headSum(rows,i))+' '+CS(),MID,y+30,BLUE,'center');y+=40;rect(MID-50,y+2,100,6,BLUE,3);y+=34;return}
+    font(36);const ls=wrap(short(r.name)+(r.own?' (материал заказчика)':''),CW-44),h=ls.length*46+76,end=!!roomName(rows,i)&&isEnd(rows,i),cat=catOf(r.name)!==last;
     const broke=need(h+(cat?46:0)+(end?96:0));
     if(cat||broke){last=catOf(r.name);odd=false;font(26,true);text(last.toUpperCase(),M+8,y+30,BLUE);y+=46}
     if(odd)rect(M,y,CW,h,ZEBRA);odd=!odd;
@@ -1985,7 +2006,7 @@ const SHEETS={
   est:['Сметы',['Код','Договор №','Дата','Вид','Заказчик','Адрес','Скидка %','Аванс','Название','Телефон','Почта','Сайт','Ссылка MAX','Текст под сметой','Имя','Статус','Отправлена','Заметки по объекту','Выезды (JSON)','Расходы (JSON)','Название сметы','Телефон заказчика']],
   rows:['Строки',['Код сметы','Тип','Название','Ед.','Кол-во','Цена']]
 };
-const EKEYS=['id','num','date','kind','client','address','discount','advance','master','phone','email','site','max','note','owner','status','sent','notes','visitsJ','expJ','title','cphone'];
+const EKEYS=['id','num','date','kind','client','address','discount','advance','master','phone','email','site','max','note','owner','status','sent','notes','visitsJ','expJ','title','cphone','rnd','dunit'];
 const OPT=['Телефон заказчика','Название сметы','Имя','Статус','Отправлена','Заметки по объекту','Выезды (JSON)','Расходы (JSON)'];
 const NUMERIC=v=>{const s=String(v??'').trim();return /^-?(0|[1-9]\d{0,11})([.,]\d+)?$/.test(s)?+s.replace(',','.'):s};
 function sheetData(){
@@ -2160,6 +2181,24 @@ $('roomsort').onclick=()=>{roomSort=!roomSort;$('roomsort').setAttribute('aria-p
   ['pointerup','pointercancel','pointerleave','dragstart','scroll'].forEach(k=>addEventListener(k,up,{passive:true,capture:true}))}
 
 {const sync=()=>document.body.classList.toggle('scrolled',scrollY>24);addEventListener('scroll',sync,{passive:true});sync();}
+
+function roomList(){const a=[];cur.rows.forEach((r,i)=>{if(r.sec)a.push(i)});return a}
+let moveFrom=-1,moveMode='copy';
+function openMove(i){moveFrom=i;drawMove();$('movesheet').hidden=false}
+function drawMove(){const l=roomList().filter(k=>k!==R.room);
+  $('moveMode').replaceChildren(...[['copy','Копировать'],['move','Перенести']].map(([m,t])=>el('button',{type:'button',className:'minibtn',textContent:t,'aria-pressed':String(moveMode===m),onclick:()=>{moveMode=m;drawMove()}})));
+  $('moveList').replaceChildren(...(l.length?l.map(k=>el('button',{type:'button',className:'card-btn',onclick:()=>doMove(k)},el('span',{className:'cb-text'},el('b',{textContent:cur.rows[k].name||'Помещение без названия'})),el('span',{className:'cb-end'},chev()))):[el('p',{className:'hint',textContent:'Других помещений в смете нет.'})]))}
+function doMove(k){const r=cur.rows[moveFrom];if(!r)return;const c={...r};delete c.auto;
+  $('movesheet').hidden=true;
+  if(moveMode==='move'){cur.rows.splice(moveFrom,1);if(k>moveFrom)k--}
+  OPEN.delete(c);cur.rows.splice(k+1,0,c);drawRows();drawTotals();save();hap();
+  Shell.toast((moveMode==='move'?'Перенесено в «':'Скопировано в «')+(cur.rows[k].name||'Помещение')+'»')}
+$('movesheet').querySelector('.shade').onclick=()=>{$('movesheet').hidden=true};
+const PHR=['Цены действительны 14 дней','Материал заказчика','Предоплата 30%','Оплата по факту выполнения работ','Окончательная стоимость уточняется после замеров'];
+function phraseChips(box,ta){box.replaceChildren(...PHR.map(t=>el('button',{type:'button',className:'minibtn',textContent:t,onclick:()=>{const v=ta.value.trim();if(v.includes(t))return;ta.value=v?v+'\n'+t:t;ta.dispatchEvent(new Event('input',{bubbles:true}));hap('tick')}})))}
+phraseChips($('notechips'),$('note'));phraseChips($('footchips'),$('setFoot'));
+function drawCall(){const d=String(cur&&cur.cphone||'').replace(/\D/g,'');const ok=d.length>=10;let n=d;if(n.length===11&&n[0]==='8')n='7'+n.slice(1);if(n.length===10)n='7'+n;
+  $('callbtn').hidden=!ok;$('smsbtn').hidden=!ok;if(ok){$('callbtn').href='tel:+'+n;$('smsbtn').href='sms:+'+n}}
 </script>
 <script>
 
@@ -2177,18 +2216,28 @@ addEventListener('popstate',()=>{
   if(hist.sync>0){hist.sync--;return}
   if(!$('footsheet').hidden||!$('themesheet').hidden||!$('pdfsheet').hidden||document.querySelector('.pv')||!$('picker').hidden){Shell.back();try{history.pushState({smeta:hist.d},'')}catch{}return}
   if(hist.d>0){hist.d--;Shell.popBack()}else{try{history.back()}catch{}}});
-(()=>{let x0=null,y0=0,sc=null,drag=false;
+(()=>{let x0=null,y0=0,sc=null,drag=false,side='L';
   const reset=()=>{if(sc){sc.style.transition='';sc.style.transform='';sc.style.opacity='';sc.classList.remove('back-drag')}sc=null;drag=false};
-  addEventListener('touchstart',e=>{const t=e.touches[0];x0=e.touches.length===1&&t.clientX<=30&&document.body.classList.contains('sub')?t.clientX:null;y0=t.clientY;drag=false;sc=null},{passive:true});
-  addEventListener('touchmove',e=>{if(x0===null)return;const t=e.touches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);
+  const sgn=()=>side==='R'?-1:1;
+  const blur=()=>{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()};
+  const near=d=>{if(R.screen!=='room')return false;const l=roomList(),k=l.indexOf(R.room);return l[k+d]!==undefined};
+  addEventListener('touchstart',e=>{const t=e.touches[0],one=e.touches.length===1,sub=document.body.classList.contains('sub');x0=null;
+    if(one&&t.clientX<=30&&sub){x0=t.clientX;side='L'}else if(one&&t.clientX>=innerWidth-30&&R.screen==='room'&&near(1)){x0=t.clientX;side='R'}
+    y0=t.clientY;drag=false;sc=null},{passive:true});
+  addEventListener('touchmove',e=>{if(x0===null)return;const t=e.touches[0],dx=(t.clientX-x0)*sgn(),dy=Math.abs(t.clientY-y0);
     if(!drag){if(dy>40&&dy>dx){x0=null;return}if(dx<12)return;sc=document.querySelector('.screen:not([hidden])');if(!sc){x0=null;return}drag=true;sc.classList.add('back-drag');sc.style.animation='none'}
-    sc.style.transition='none';sc.style.transform='translateX('+Math.max(0,dx)+'px)';sc.style.opacity=String(Math.max(.4,1-dx/500))},{passive:true});
+    sc.style.transition='none';sc.style.transform='translateX('+sgn()*Math.max(0,dx)+'px)';sc.style.opacity=String(Math.max(.4,1-dx/500))},{passive:true});
   addEventListener('touchcancel',()=>{x0=null;if(sc){sc.style.animation='';reset()}},{passive:true});
-  addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);x0=null;
-    if(drag&&sc){const el0=sc;if(dx>80&&dy<70){el0.style.transition='transform .14s ease-out,opacity .14s';el0.style.transform='translateX(35%)';el0.style.opacity='0';
-        setTimeout(()=>{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();Shell.back();el0.style.animation='';reset()},140)}
+  const enter=d=>{const n=document.querySelector('.screen:not([hidden])');try{n&&n.animate([{transform:'translateX('+(-d*38)+'%)',opacity:.3},{transform:'none',opacity:1}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'})}catch{}};
+  addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=(t.clientX-x0)*sgn(),dy=Math.abs(t.clientY-y0),sd=side;x0=null;
+    const big=dx>innerWidth*.4&&dy<90;
+    if(drag&&sc){const el0=sc;
+      if(big&&near(sd==='R'?1:-1)){const d=sd==='R'?1:-1;el0.style.transition='transform .16s ease-out,opacity .16s';el0.style.transform='translateX('+(-d*100)+'%)';el0.style.opacity='0';
+        setTimeout(()=>{blur();const l=roomList(),k=l.indexOf(R.room);try{hap('tick')}catch{}go('room',l[k+d]);el0.style.animation='';reset();enter(d)},160)}
+      else if(sd==='L'&&dx>80&&dy<70){el0.style.transition='transform .14s ease-out,opacity .14s';el0.style.transform='translateX(35%)';el0.style.opacity='0';
+        setTimeout(()=>{blur();Shell.back();el0.style.animation='';reset()},140)}
       else{el0.style.transition='transform .18s ease-out,opacity .18s';el0.style.transform='';el0.style.opacity='';setTimeout(()=>{el0.style.animation='';reset()},190)}return}
-    if(dx>70&&dy<70&&document.body.classList.contains('sub')){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();Shell.back()}},{passive:true})})();
+    if(sd==='L'&&dx>70&&dy<70&&document.body.classList.contains('sub')){blur();Shell.back()}},{passive:true})})();
 (()=>{const bar=document.getElementById('kbbar'),RX=/^(qty|price)\d+$|^(dl|dw|dh|dop)$/;let cu=null;
   const ins=v=>{if(!cu)return;const a=cu.selectionStart??cu.value.length,b=cu.selectionEnd??a;cu.value=cu.value.slice(0,a)+v+cu.value.slice(b);try{cu.setSelectionRange(a+1,a+1)}catch{}cu.dispatchEvent(new Event('input',{bubbles:true}))};
   const fields=()=>[...document.querySelectorAll('input')].filter(i=>RX.test(i.id||'')&&i.offsetParent);
