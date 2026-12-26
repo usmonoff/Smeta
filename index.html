@@ -670,6 +670,8 @@ body:has(#pdfsheet:not([hidden]):not(.closing),#themesheet:not([hidden]):not(.cl
 /* удаление — тихая ссылка под основными кнопками */
 .estacts{grid-auto-flow:row;grid-template-columns:1fr 1fr}
 .estacts button.del{grid-column:1/-1;height:40px;min-height:40px;background:none!important;box-shadow:none!important;border:0!important;font-size:14px;font-weight:500;opacity:.85;margin-top:2px}
+
+html,body{overscroll-behavior-y:contain}
 </style>
 <header id="bar"><div><button id="navbtn" aria-label="Назад" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><strong id="barTitle">Сметы</strong><span id="saved">Сохранено</span><span id="roomnav"><button type="button" id="rprev" aria-label="Предыдущее помещение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="rnext" aria-label="Следующее помещение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span><button id="barAct" aria-label="Настройки" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button></div></header>
 <div id="splash" aria-hidden="true"><b>М</b></div>
@@ -779,6 +781,7 @@ body:has(#pdfsheet:not([hidden]):not(.closing),#themesheet:not([hidden]):not(.cl
 <section class="screen" data-screen="about" hidden>
   <div class="about"><div class="logo">М</div><h2>Моя смета</h2><small class="hint" id="aboutVer"></small></div>
   <div class="group" id="aboutKv"></div>
+    <li><b>2.35.0</b> — после обновления страницы приложение открывается там же, где ты был; жест «потянуть вниз» не перезагружает страницу.</li>
     <li><b>2.34.1</b> — единые кривые анимации, радиусы; «Удалить» в смете и помещении — тихая ссылка под кнопками.</li>
     <li><b>2.34.0</b> — при открытии шторки фон уходит назад.</li>
     <li><b>2.33.0</b> — узор «плитка» на итоговых карточках; цветные метки категорий у работ; рисунки в пустых экранах; плавное удаление карточек; снег в праздники; анимация вкладок; заставка при запуске.</li>
@@ -952,7 +955,7 @@ try{Object.assign(SET,JSON.parse(localStorage.getItem('smeta-set')||'{}'))}catch
 if(!CURS[SET.cur])SET.cur='RUB';
 const CUR=()=>CURS[SET.cur];const CS=()=>CUR().s;
 const UL=u=>SET.units==='m2'?({'м.кв.':'м²','м.п.':'пм'}[u]||u):u;
-const APP_VERSION='2.34.1',APP_DATE='14 декабря 2026';
+const APP_VERSION='2.35.0',APP_DATE='14 декабря 2026';
 function hx(h){const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]}
 function qtyHist(n){try{return(JSON.parse(localStorage.getItem('smeta-qh')||'{}')[String(n).trim().toLowerCase()]||[]).slice(0,3)}catch{return[]}}
 function qtyRemember(n,v){try{const k=String(n||'').trim().toLowerCase(),c=String(v||'').trim();if(!k||!(calc(c)>0))return;const H=JSON.parse(localStorage.getItem('smeta-qh')||'{}'),a=(H[k]||[]).filter(x=>x!==c);a.unshift(c);H[k]=a.slice(0,3);const ks=Object.keys(H);if(ks.length>200)delete H[ks[0]];localStorage.setItem('smeta-qh',JSON.stringify(H))}catch{}}
@@ -1092,6 +1095,7 @@ function go(screen,room){window.__noTween=performance.now()+350;
    if(d>0){st.setProperty('--dx','26px');st.setProperty('--dy','0px')}else if(d<0){st.setProperty('--dx','-26px');st.setProperty('--dy','0px')}else{st.setProperty('--dx','0px');st.setProperty('--dy','8px')}}
   if(screen==='room')R.room=room;
   R.screen=screen;
+  try{localStorage.setItem('smeta-loc',JSON.stringify({s:screen,id:cur&&cur.id,r:R.room,y:0,t:Date.now()}))}catch{}
   Shell.only('smetaView');
   document.querySelectorAll('#smetaView>[data-screen]').forEach(n=>n.hidden=n.dataset.screen!==screen);
   Shell.mark(screen);
@@ -2196,6 +2200,12 @@ async function start(){
   const found=[cloudPrices,localPrices()].filter(p=>p&&p.items).sort((a,b)=>b.t-a.t)[0];
   prices=found||seedPrices();if(!found)pushPrices();
   show(all[0]);document.getElementById('smetaView').inert=false;
+  try{const L=JSON.parse(localStorage.getItem('smeta-loc')||'null');
+    if(L&&Date.now()-L.t<432e5&&L.s!=='list'){
+      if(L.s==='est'||L.s==='room'){const e=all.find(x=>x.id===L.id);
+        if(e&&(L.s==='est'||L.r<0||L.r<e.rows.length)){show(e);window.__noTween=0;go(L.s,L.r);setTimeout(()=>scrollTo(0,+L.y||0),40)}}
+      else if(['me','settings','visits','backup','about','prices','templates'].includes(L.s))go(L.s)}
+  }catch{}
   if(!document.getElementById('smetaView').hidden){refreshBar();drawDock()}
   $('status').textContent=col?'Сметы сохраняются в вашем аккаунте':cloudFail?'Нет связи с облаком, пока сохраняю на этом телефоне':'Сметы сохраняются на этом телефоне';
 }
@@ -2232,6 +2242,7 @@ phraseChips($('notechips'),$('note'));phraseChips($('footchips'),$('setFoot'));
 function drawCall(){const d=String(cur&&cur.cphone||'').replace(/\D/g,'');const ok=d.length>=10;let n=d;if(n.length===11&&n[0]==='8')n='7'+n.slice(1);if(n.length===10)n='7'+n;
   $('callbtn').hidden=!ok;$('smsbtn').hidden=!ok;if(ok){$('callbtn').href='tel:+'+n;$('smsbtn').href='sms:+'+n}}
 
+addEventListener('scroll',()=>{clearTimeout(window.__sy);window.__sy=setTimeout(()=>{try{const L=JSON.parse(localStorage.getItem('smeta-loc')||'null');if(L){L.y=Math.round(scrollY);localStorage.setItem('smeta-loc',JSON.stringify(L))}}catch{}},250)},{passive:true});
 {const sp=document.getElementById('splash');if(sp)setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),380)},260)}
 </script>
 <script>
