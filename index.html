@@ -711,6 +711,27 @@ html,body{overscroll-behavior-y:contain}
 #shape .slock{grid-column:1/-1;min-height:42px;border:0;border-radius:12px;background:var(--soft);color:var(--acc);font-weight:600}
 #shape .slock.on{background:color-mix(in srgb,#d9892b 22%,transparent);color:#a35f0e}
 #shape .swall[hidden],#shape .sdraw[hidden],#shape .sedit[hidden]{display:none}
+
+#kbbar button.qc.dm{flex:1.6;font-size:14px;background:var(--soft);border-color:transparent;color:var(--acc)}
+
+.estacts #arch,.estacts #remove{grid-column:auto;grid-row:2;height:40px;min-height:40px;background:none!important;box-shadow:none!important;border:0!important;font-size:14px;font-weight:500}
+.estacts #arch{color:var(--acc)}
+
+.swr2{position:absolute;top:0;bottom:0;right:0;width:var(--sw,0px);display:none;overflow:hidden}
+.swipe[data-dir="del"] .swr2{display:flex}
+.swr2 button{flex:1;min-width:0;border:0;border-radius:0;color:#fff;font-size:15px;font-weight:700;padding:0;white-space:nowrap;min-height:0;box-shadow:none;filter:none}
+.swr2 .swa{background:#c9892b}
+.swr2 .swd{background:var(--bad)}
+
+/* без прыжка при раскрытии блоков: отступы не меняются скачком */
+details.box{padding-top:10px!important;padding-bottom:10px!important;transition:padding-bottom .42s var(--ease)}
+details.box[open]{padding-bottom:16px!important}
+details.box>summary{transition:margin-bottom .42s var(--ease)}
+/* кнопки свайпа заходят под карточку */
+.swr2{left:0;right:0;width:auto;overflow:visible;justify-content:flex-end}
+.swr2 button{flex:none;width:calc(var(--sw,0px)/2)}
+.swr2 .swa{box-shadow:-40px 0 0 #c9892b}
+details::details-content{display:flow-root}
 </style>
 <header id="bar"><div><button id="navbtn" aria-label="Назад" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><strong id="barTitle">Сметы</strong><span id="saved">Сохранено</span><span id="roomnav"><button type="button" id="rprev" aria-label="Предыдущее помещение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="rnext" aria-label="Следующее помещение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span><button id="barAct" aria-label="Настройки" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button></div></header>
 <div id="splash" aria-hidden="true"><b>М</b></div><script>if(/Android/i.test(navigator.userAgent)){var _s=document.getElementById("splash");if(_s)_s.remove()}</script>
@@ -761,7 +782,7 @@ html,body{overscroll-behavior-y:contain}
     <button id="photoadd">Добавить фото</button><input id="photofile" type="file" accept="image/*" multiple hidden>
     <p class="hint">Фото хранятся только на этом устройстве, в смету и копию не попадают.</p>
   </details>
-  <div class="estacts"><button id="copy" aria-label="Копия сметы">Копия</button><button id="text" aria-label="Скопировать текстом">Текстом</button><button id="remove" class="del" aria-label="Удалить смету">Удалить</button></div>
+  <div class="estacts"><button id="copy" aria-label="Копия сметы">Копия</button><button id="text" aria-label="Скопировать текстом">Текстом</button><button id="arch" class="arch" aria-label="В архив">В архив</button><button id="remove" class="del" aria-label="Удалить смету">Удалить</button></div>
   <p id="msg" class="hint" role="status"></p>
   <div id="preview"></div>
   <textarea id="plain" rows="10" hidden></textarea>
@@ -814,12 +835,16 @@ html,body{overscroll-behavior-y:contain}
   <button class="card-btn" id="footOpen"><span class="cb-text"><b>Текст внизу смет</b><small id="footName"></small></span><span>›</span></button>
   <button class="card-btn" id="themeOpen"><span class="cb-text"><b>Оформление</b><small id="themeName"></small></span><span>›</span></button>
   <button class="card-btn" data-open="prices"><span class="cb-text"><b>Расценки</b><small>Твои работы и цены для смет</small></span><span>›</span></button>
+  <button class="card-btn" data-open="archive"><span class="cb-text"><b>Архив смет</b><small id="archSub">Старые сметы, чтобы не мешали</small></span><span>›</span></button>
   <button class="card-btn" data-open="backup"><span class="cb-text"><b>Экспорт и импорт</b><small>Сохранить в Excel и загрузить обратно</small></span><span>›</span></button>
   <button class="card-btn" data-open="about"><span class="cb-text"><b>О приложении</b><small>Версия, что нового</small></span><span>›</span></button>
   <p class="hint">Валюта и единицы меняют подписи и печатные формы. Суммы в уже составленных сметах не пересчитываются. Настройки хранятся на этом устройстве.</p>
 </section>
 <section class="screen" data-screen="about" hidden>
+    <li><b>2.38.2</b> — убран скачок в конце сворачивания блоков.</li>
+    <li><b>2.38.1</b> — без прыжка при сворачивании блоков; кнопки свайпа «В архив»/«Удалить» заходят под карточку.</li>
   <div class="about"><div class="logo">М</div><h2>Моя смета</h2><small class="hint" id="aboutVer"></small></div>
+    <li><b>2.38.0</b> — архив смет («В архив» в смете, фильтр «Архив» в списке); над клавиатурой у «Кол-во» чипы «Пол», «Стены», «Периметр» из размеров помещения.</li>
     <li><b>2.37.0</b> — форма комнаты: шаблоны (комната, Г, Т) и «своя форма» по сетке точек; тап по стене: длина, закрепление, высота стены; нет заставки на Android; убран отскок; одинаковый размер ₽ в итоговой смете.</li>
     <li><b>2.36.0</b> — «Начертить форму комнаты»: вводишь стены по кругу и поворот, площадь, периметр и стены считаются сами (прямые углы).</li>
   <div class="group" id="aboutKv"></div>
@@ -873,6 +898,7 @@ html,body{overscroll-behavior-y:contain}
     <li>Удобная для телефона версия сметы</li>
   </ul></div>
 </section>
+<section class="screen" data-screen="archive" hidden><div id="archlist" class="stack"></div></section>
 <section class="screen" data-screen="templates" hidden>
   <p class="hint">Шаблон хранит набор работ и цены, а количество считается по размерам комнаты. Работы в шаблоне меняются кнопкой «+ Работы». Шаблон без работ удаляется сам.</p>
   <div id="tpllist" class="stack"></div>
@@ -961,7 +987,7 @@ function heroWatch(){const h=document.getElementById('esthero');if(!h||_heroIO)r
   _heroIO=new IntersectionObserver(es=>{for(const e of es)document.body.classList.toggle('heroin',e.isIntersecting)},{threshold:.35});_heroIO.observe(h)}
 const Shell=(()=>{
   const $=id=>document.getElementById(id);let back=null,tt,cur='list';const go={};
-  const TAB={est:'list',room:'list',visits:'me',backup:'settings',about:'settings',prices:'settings'};
+  const TAB={est:'list',room:'list',visits:'me',backup:'settings',archive:'settings',about:'settings',prices:'settings'};
   $('navbtn').onclick=()=>back&&back();
   document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{const f=go[b.dataset.go];f&&f()});
   const vvH=()=>(window.visualViewport?visualViewport.height:innerHeight);let baseH=Math.max(innerHeight,vvH()),kbSeen=false;
@@ -997,7 +1023,7 @@ try{Object.assign(SET,JSON.parse(localStorage.getItem('smeta-set')||'{}'))}catch
 if(!CURS[SET.cur])SET.cur='RUB';
 const CUR=()=>CURS[SET.cur];const CS=()=>CUR().s;
 const UL=u=>SET.units==='m2'?({'м.кв.':'м²','м.п.':'пм'}[u]||u):u;
-const APP_VERSION='2.37.0',APP_DATE='14 декабря 2026';
+const APP_VERSION='2.38.2',APP_DATE='14 декабря 2026';
 function hx(h){const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]}
 function qtyHist(n){try{return(JSON.parse(localStorage.getItem('smeta-qh')||'{}')[String(n).trim().toLowerCase()]||[]).slice(0,3)}catch{return[]}}
 function qtyRemember(n,v){try{const k=String(n||'').trim().toLowerCase(),c=String(v||'').trim();if(!k||!(calc(c)>0))return;const H=JSON.parse(localStorage.getItem('smeta-qh')||'{}'),a=(H[k]||[]).filter(x=>x!==c);a.unshift(c);H[k]=a.slice(0,3);const ks=Object.keys(H);if(ks.length>200)delete H[ks[0]];localStorage.setItem('smeta-qh',JSON.stringify(H))}catch{}}
@@ -1112,8 +1138,8 @@ const R={screen:'list',room:-1};
 const plural=(n,f)=>n%10===1&&n%100!==11?f[0]:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?f[1]:f[2];
 const estTitle=e=>e.title||e.client||e.address||'Смета';
 const segIdx=i0=>{const r=[];for(let i=i0+1;i<cur.rows.length&&!cur.rows[i].sec;i++)r.push(i);return r};
-const TITLES={visits:'Выезды',list:'Сметы',prices:'Расценки',me:'Профиль',backup:'Экспорт и импорт',templates:'Шаблоны',settings:'Настройки',about:'О приложении'};
-const SUBOF={visits:'me',backup:'settings',about:'settings',prices:'settings'};
+const TITLES={visits:'Выезды',list:'Сметы',prices:'Расценки',me:'Профиль',backup:'Экспорт и импорт',archive:'Архив смет',templates:'Шаблоны',settings:'Настройки',about:'О приложении'};
+const SUBOF={visits:'me',archive:'settings',backup:'settings',about:'settings',prices:'settings'};
 const roomTotal=i0=>segIdx(i0).reduce((a,i)=>a+line(cur.rows[i]),0);
 const depthOf=s=>s==='room'?2:s==='est'?1:SUBOF[s]?depthOf(SUBOF[s])+1:0;
 window.hist={d:0,sync:0};
@@ -1149,9 +1175,15 @@ function go(screen,room){window.__noTween=performance.now()+350;
   if(screen==='me')drawProfile();
   if(screen==='about')drawAbout();
   if(screen==='templates')drawTemplates();
+  if(screen==='archive')drawArchive();
   if(screen==='est')drawRooms();
   refreshBar();drawDock();
 }
+function drawArchive(){const A=all.filter(e=>e.arch),box=$('archlist');
+  box.replaceChildren(...(A.length?A.map(e=>{const t=totals(e).find(r=>r[0]==='Итого');
+    return el('button',{className:'card-btn',onclick:()=>{flush();show(e);go('est')}},
+      el('span',{className:'cb-text'},el('b',{textContent:e.client||e.title||e.address||'Без имени'}),el('small',{textContent:[e.num&&'№'+e.num,ruDate(e.date),e.status||'Черновик'].filter(Boolean).join(' · ')})),
+      el('span',{className:'cb-end'},el('b',{textContent:money(t?t[1]:0)}),chev()))}):[el('div',{className:'emptybox'},emptyArt(),el('b',{textContent:'Архив пуст'}),el('span',{textContent:'В архив уходят сметы по свайпу влево в списке или кнопкой «В архив» в самой смете.'}))]))}
 function refreshBar(){
   const s=R.screen;
   if(s==='est')Shell.bar(estTitle(cur),()=>go('list'));
@@ -1310,20 +1342,20 @@ function drawTotals(){try{drawCall()}catch{}
 }
 const FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
 function inlineBtns(copy,del,delText){return el('span',{className:'inl'},el('button',{className:'cpy',textContent:'Копия',onclick:copy}),el('button',{className:'del',textContent:delText||'Убрать',onclick:del}))}
-function swipeWrap(node,onCopy,onDel,cls){
-  const W=84,T=46;let x0=null,y0=0,dx=0,mv=false,moved=false,hp=false,open=0;
+function swipeWrap(node,onCopy,onDel,cls,onArch){
+  const W=84,WL=onArch?168:84,T=46;let x0=null,y0=0,dx=0,mv=false,moved=false,hp=false,open=0;
   const close=()=>{open=0;wrap.dataset.open='';node.style.transform=''};
   const L=el('button',{className:'swl',textContent:'Копия',onclick:()=>{close();hap();onCopy()}});
-  const R=el('button',{className:'swr',textContent:'Удалить',onclick:()=>{close();hap();collapseOut(wrap,onDel)}});
+  const R=onArch?el('div',{className:'swr2'},el('button',{className:'swa',textContent:'В архив',onclick:()=>{close();hap();collapseOut(wrap,onArch)}}),el('button',{className:'swd',textContent:'Удалить',onclick:()=>{close();hap();collapseOut(wrap,onDel)}})):el('button',{className:'swr',textContent:'Удалить',onclick:()=>{close();hap();collapseOut(wrap,onDel)}});
   const wrap=el('div',{className:'swipe '+(cls===undefined?'sw-box':cls)},L,R,node);
   const dirOf=v=>{wrap.dataset.dir=v<0?'del':v>0?'copy':wrap.dataset.dir||''};
   node.addEventListener('touchstart',ev=>{x0=ev.touches[0].clientX;y0=ev.touches[0].clientY;dx=0;mv=false;hp=false;node.style.transition='none'},{passive:true});
   node.addEventListener('touchmove',ev=>{if(x0===null)return;const ddx=ev.touches[0].clientX-x0,ddy=ev.touches[0].clientY-y0;
     if(!mv&&Math.abs(ddy)>Math.abs(ddx)){x0=null;node.style.transition='';return}if(Math.abs(ddx)>8)mv=true;if(!mv)return;
-    dx=Math.max(-W,Math.min(W,ddx+open*W));node.style.transform='translateX('+dx+'px)';wrap.style.setProperty('--sw',Math.abs(dx)+'px');dirOf(dx);
+    dx=Math.max(-WL,Math.min(W,ddx+(open<0?-WL:open*W)));node.style.transform='translateX('+dx+'px)';wrap.style.setProperty('--sw',Math.abs(dx)+'px');dirOf(dx);
     const o=Math.abs(dx)>=T;if(o&&!hp){hp=true;hap()}else if(!o)hp=false;wrap.classList.toggle('armed',o)},{passive:true});
   node.addEventListener('touchend',()=>{if(x0===null)return;x0=null;node.style.transition='';if(!mv)return;
-    open=dx<=-T?-1:dx>=T?1:0;wrap.classList.remove('armed');wrap.dataset.open=open?'1':'';node.style.transform=open?'translateX('+open*W+'px)':'';if(open)wrap.style.setProperty('--sw',W+'px');
+    open=dx<=-T?-1:dx>=T?1:0;wrap.classList.remove('armed');wrap.dataset.open=open?'1':'';node.style.transform=open?'translateX('+(open<0?-WL:W)+'px)':'';if(open)wrap.style.setProperty('--sw',(open<0?WL:W)+'px');
     moved=true;setTimeout(()=>moved=false,350)});
   node.addEventListener('click',ev=>{if(moved||open){ev.stopImmediatePropagation();ev.preventDefault();if(!moved)close()}},true);
   return wrap}
@@ -1433,9 +1465,10 @@ function collapseOut(w,cb){if(matchMedia('(prefers-reduced-motion:reduce)').matc
   const h=w.offsetHeight;w.style.cssText+=';height:'+h+'px;overflow:hidden;';void w.offsetHeight;w.style.transition='height .24s cubic-bezier(.22,1,.36,1),opacity .2s,margin .24s';w.style.height='0px';w.style.opacity='0';w.style.marginTop='-3px';w.style.marginBottom='-3px';
   setTimeout(()=>{cb();setTimeout(()=>{if(w.isConnected)w.style.cssText=''},80)},240)}
 function drawList(){try{festive()}catch{}
+  try{$('arch').textContent=cur&&cur.arch?'Вернуть из архива':'В архив'}catch{}
   try{drawBanner()}catch{}
   const q=F.q.trim().toLowerCase();
-  const items=all.filter(e=>(!F.st||(e.status||'Черновик')===F.st)&&(!q||((e.title||'')+' '+(e.client||'')+' '+(e.address||'')+' '+(e.num||'')).toLowerCase().includes(q)));
+  const items=all.filter(e=>(q||!e.arch)&&(!F.st||(e.status||'Черновик')===F.st)&&(!q||((e.title||'')+' '+(e.client||'')+' '+(e.address||'')+' '+(e.num||'')).toLowerCase().includes(q)));
   $('estfilter').replaceChildren(...['',...STAT].map(s=>{const b=el('button',{textContent:s||'Все',onclick:()=>{F.st=s;drawList()}});b.setAttribute('aria-pressed',s===F.st);return b}));slideInd($('estfilter'),'[aria-pressed="true"]');
   $('estlist').replaceChildren(...(items.length?items.map(e=>{
     const t=totals(e).find(r=>r[0]==='Итого'),st=e.status||'Черновик',d=daysSince(e.sent),late=st==='Отправлена'&&d>=3;
@@ -1444,8 +1477,8 @@ function drawList(){try{festive()}catch{}
         el('small',{textContent:[e.client&&e.title&&e.title!==e.client&&e.title,e.client&&e.address,e.num&&'№'+e.num,ruDate(e.date),e.kind].filter(Boolean).join(' · ')}),
         el('span',{className:'badge b'+STAT.indexOf(st)+(late?' late':''),textContent:late?'Без ответа '+d+' дн.':st})),
       el('span',{className:'cb-end'},el('b',{textContent:money(t?t[1]:0)}),chev()));
-    return swipeWrap(card,()=>{flush();show(e);$('copy').onclick()},()=>{flush();show(e);$('remove').onclick()},'')}):[all.length?el('div',{className:'emptybox'},emptyArt(),el('b',{textContent:'Ничего не найдено'}),el('span',{textContent:'Попробуй другое слово или сбрось фильтр.'}),el('button',{textContent:'Сбросить',onclick:()=>{F.q='';F.st='';$('estsearch').value='';drawList()}})):el('div',{className:'emptybox'},emptyArt(),el('b',{textContent:EMPTY[Math.floor(Math.random()*EMPTY.length)]}),el('span',{textContent:'Создай первую смету: добавь помещение и работы, PDF получится сам.'}),el('button',{className:'main',textContent:'+ Новая смета',onclick:()=>newEstimate()}))]));
-  {const tot=e=>{const t=totals(e).find(r=>r[0]==='Итого');return t?t[1]:0},by=n=>all.filter(e=>(e.status||'Черновик')===n),sum=a=>a.reduce((x,e)=>x+tot(e),0);
+    return swipeWrap(card,()=>{flush();show(e);$('copy').onclick()},()=>{flush();show(e);$('remove').onclick()},'',()=>{flush();show(e);$('arch').onclick()})}):[all.length?el('div',{className:'emptybox'},emptyArt(),el('b',{textContent:'Ничего не найдено'}),el('span',{textContent:'Попробуй другое слово или сбрось фильтр.'}),el('button',{textContent:'Сбросить',onclick:()=>{F.q='';F.st='';$('estsearch').value='';drawList()}})):el('div',{className:'emptybox'},emptyArt(),el('b',{textContent:EMPTY[Math.floor(Math.random()*EMPTY.length)]}),el('span',{textContent:'Создай первую смету: добавь помещение и работы, PDF получится сам.'}),el('button',{className:'main',textContent:'+ Новая смета',onclick:()=>newEstimate()}))]));
+  {const tot=e=>{const t=totals(e).find(r=>r[0]==='Итого');return t?t[1]:0},by=n=>all.filter(e=>!e.arch&&(e.status||'Черновик')===n),sum=a=>a.reduce((x,e)=>x+tot(e),0);
     const T=[['Черновики',by('Черновик').length+'','Черновик'],['Ждут ответа',by('Отправлена').length+' · '+money(sum(by('Отправлена'))),'Отправлена'],['К оплате',money(sum(by('Согласована'))),'Согласована']];
     $('sumstrip').hidden=!all.length;
     $('sumstrip').replaceChildren(...T.map(([k,v,st])=>el('button',{className:'tile'+(F.st===st?' on':''),onclick:()=>{F.st=F.st===st?'':st;drawList()}},el('small',{textContent:k}),el('b',{textContent:v}))))}
@@ -1719,6 +1752,8 @@ function ping(n){if(!n)return;hap();n.classList.remove('okpop');void n.offsetWid
 function revealRow(name){requestAnimationFrame(()=>{const q=document.querySelector('[data-qty="'+CSS.escape(name)+'"]');if(!q)return;q.classList.add('justadded');setTimeout(()=>q.classList.remove('justadded'),1400);ping(q.closest('.item'))})}
 function newEstimate(){flush();const e=blank();all.unshift(e);show(e);save();go('est');$('title').focus()}
 $('copy').onclick=()=>{flush();const e={...JSON.parse(JSON.stringify(cur)),id:uid(),num:'',date:today(),status:'Черновик',sent:'',visits:[],exp:[]};all.unshift(e);show(e);save();go('est');Shell.toast('Копия создана')};
+$('arch').onclick=()=>{const e=cur,was=!!e.arch;e.arch=was?false:true;save();flush&&flush();go('list');
+  Shell.toast(was?'Возвращено из архива':'Перенесено в архив',()=>{e.arch=was;save();drawList()})};
 $('remove').onclick=()=>{
   clearTimeout(timer);const id=cur.id,e=cur,idx=all.indexOf(e);all=all.filter(x=>x.id!==id);
   if(col)chain=chain.then(()=>col.doc(id).delete()).catch(()=>$('status').textContent='Не удалось удалить в облаке');
@@ -2396,7 +2431,10 @@ addEventListener('popstate',()=>{
   addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('input')&&RX.test(e.target.id||'')){e.preventDefault();cu=e.target;step(e.shiftKey?-1:1)}});
   const pos=()=>{const v=window.visualViewport;bar.style.bottom=v?Math.max(0,innerHeight-v.height-v.offsetTop)+'px':'0'};
   const chips=()=>{bar.querySelectorAll('.qc').forEach(b=>b.remove());const m=/^qty(\d+)$/.exec(cu.id||'');if(!m)return;
-    const r=cur.rows[+m[1]],h=r&&r.name?qtyHist(r.name):[];const last=bar.lastElementChild;
+    const r=cur.rows[+m[1]];let h=r&&r.name?qtyHist(r.name):[];const last=bar.lastElementChild;
+    const dm=[];try{const A=dimAreas();if(r&&r.unit==='м.кв.'){if(A.floor>0)dm.push(['Пол',A.floor]);if(A.walls>0)dm.push(['Стены',A.walls])}else if(r&&r.unit==='м.п.'&&A.perim>0)dm.push(['Периметр',A.perim])}catch{}
+    h=h.slice(0,dm.length?1:3);
+    dm.forEach(([t,v])=>bar.insertBefore(el('button',{className:'qc dm',textContent:t+' '+r2(v),'aria-label':t+': '+r2(v),onpointerdown:ev=>{ev.preventDefault();cu.value=fmtNum(r2(v));cu.dispatchEvent(new Event('input',{bubbles:true}));hap&&hap('tick');step(1)}}),last));
     h.forEach(v=>bar.insertBefore(el('button',{className:'qc',textContent:v,'aria-label':'Подставить '+v,onpointerdown:ev=>{ev.preventDefault();cu.value=fmtNum(v);cu.dispatchEvent(new Event('input',{bubbles:true}));hap&&hap('tick');step(1)}}),last))};
   addEventListener('focusin',e=>{if(e.target.id&&RX.test(e.target.id)){cu=e.target;chips();bar.hidden=false;pos()}});
   addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!RX.test(a.id||'')){bar.hidden=true;cu=null}},80));
